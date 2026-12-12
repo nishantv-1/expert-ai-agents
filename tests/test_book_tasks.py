@@ -93,6 +93,31 @@ class BookContractTests(unittest.TestCase):
             self.assertFalse(books.done(record, self.root))
             self.assertNotIn("DoD PASS", books.report(record, self.root))
 
+    def test_within_claim_repairs_are_bounded_and_never_push_failed_code(self):
+        import hashlib
+        bench = self.root / books.BENCH
+        for name in ("profile.md", "context.md", "prompt.txt"):
+            (bench / name).write_text("frozen " + name)
+        workspace = self.root / ".poc-state/workspaces/12"
+        cfg = {"base_commit": "a" * 40, "modules": "/copied/modules", "node": "/node"}
+        initial = books.prompt(self.root, payload(), workspace, cfg)
+        (bench / "inputs.json").write_text(json.dumps({"prompt_sha256": hashlib.sha256(initial.encode()).hexdigest()}))
+        calls = []
+        def model(codex, clone, timeout, lock, prompt, event_log):
+            calls.append(prompt)
+            event_log.write_text('{"type":"turn.completed","usage":{"input_tokens":1,"cached_input_tokens":0,"output_tokens":1}}\n')
+        def command(argv, *args, **kwargs):
+            return (0, b"") if argv[0] == "git" else (1, b"actual synthetic check failure")
+        with mock.patch.object(books, "config", return_value=cfg), mock.patch.object(books, "scope", return_value=[]):
+            with mock.patch.object(backend, "git") as git, mock.patch.object(backend, "command", side_effect=command) as check:
+                with mock.patch.object(books, "commands", return_value={"build": ["trusted-check"]}):
+                    with self.assertRaisesRegex(backend.DevelopmentError, "three bounded model calls"):
+                        books.execute(self.root, payload(), workspace, "/codex", 30, 0, model)
+        self.assertEqual(len(calls), 3)
+        self.assertIn("actual synthetic check failure", calls[1])
+        self.assertFalse(any("push" in call.args[0] for call in check.call_args_list))
+        self.assertFalse(any("commit" in call.args for call in git.call_args_list))
+
 
 class BookScopeTests(unittest.TestCase):
     def setUp(self):

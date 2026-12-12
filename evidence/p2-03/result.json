@@ -1,0 +1,229 @@
+{
+  "verified_at_utc": "2026-12-12T12:51:20.155568+00:00",
+  "tracking_issue": 11,
+  "base_commit": "2b8b79a9c0b8e8bbabded01fd58035884ccd77d6",
+  "pre_solution_input_commit": "096470bff6a0f8ccb575296d00442e166c8d73f3",
+  "runtime_root": "/private/tmp/expert-ai-agents-p2-03",
+  "local_tool_configuration": {
+    "node": "/Users/nishant/.nvm/versions/node/v22.22.3/bin/node",
+    "modules": "/private/tmp/expert-ai-agents-p2-03/.poc-state/book-deps/node_modules",
+    "base_commit": "4f98202e2e293a4610a70183bb8bb08c6cbcc44d"
+  },
+  "environment": {
+    "node": "v22.22.3",
+    "codex": "codex-cli 0.177.1",
+    "os": "macOS-12.7.6-x86_64-i386-64bit-Mach-O",
+    "model_configuration": {
+      "model": "gpt-6.1-sol",
+      "model_reasoning_effort": "medium"
+    },
+    "configuration_sha256": "529889bdd96e6457e832500e2cfdf96326f74e5f97157817ffee7d3bf62ac8f0",
+    "dependencies": {
+      "@nestjs/common": "11.2.3",
+      "@nestjs/core": "11.2.3",
+      "@nestjs/platform-fastify": "11.2.12",
+      "fastify": "5.12.9",
+      "reflect-metadata": "0.2.2",
+      "rxjs": "7.8.2",
+      "class-validator": "0.14.4",
+      "class-transformer": "0.5.1",
+      "typescript": "5.9.3",
+      "eslint": "9.39.5",
+      "prettier": "3.9.6",
+      "@typescript-eslint/parser": "8.75.0",
+      "@typescript-eslint/eslint-plugin": "8.75.0",
+      "@types/node": "24.13.4"
+    },
+    "dependency_source": "existing installed packages; copied, not installed"
+  },
+  "result": {
+    "issue": 12,
+    "issue_url": "https://github.com/nishantv-1/expert-ai-agents/issues/12",
+    "result_comment": "https://github.com/nishantv-1/expert-ai-agents/issues/12#issuecomment-7651672339",
+    "duration_seconds": 115.33,
+    "development": {
+      "target": "nest-books",
+      "commit": "896f3c56c8cc08552b970ea603b3f8c89cf7ad63",
+      "base_commit": "4f98202e2e293a4610a70183bb8bb08c6cbcc44d",
+      "branch": "feature/p2-03-books-001",
+      "changed_files": [
+        "apps/books/src/app.module.ts",
+        "apps/books/src/books/book.repository.ts",
+        "apps/books/src/books/book.ts",
+        "apps/books/src/books/books.controller.ts",
+        "apps/books/src/books/books.module.ts",
+        "apps/books/src/books/books.service.ts",
+        "apps/books/src/books/dto/create-book.dto.ts",
+        "apps/books/src/books/dto/update-book.dto.ts",
+        "apps/books/src/books/in-memory-book.repository.ts"
+      ],
+      "checks": [
+        {
+          "name": "build",
+          "command": [
+            "/Users/nishant/.nvm/versions/node/v22.22.3/bin/node",
+            "/private/tmp/expert-ai-agents-p2-03/.poc-state/book-deps/node_modules/typescript/bin/tsc",
+            "--project",
+            "/private/tmp/expert-ai-agents-p2-03/.poc-state/artifacts/12/attempt-1/tsconfig.json"
+          ],
+          "exit_code": 0,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "typecheck",
+          "command": [
+            "/Users/nishant/.nvm/versions/node/v22.22.3/bin/node",
+            "/private/tmp/expert-ai-agents-p2-03/.poc-state/book-deps/node_modules/typescript/bin/tsc",
+            "--project",
+            "/private/tmp/expert-ai-agents-p2-03/.poc-state/artifacts/12/attempt-1/tsconfig.json",
+            "--noEmit"
+          ],
+          "exit_code": 0,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "lint",
+          "command": [
+            "/Users/nishant/.nvm/versions/node/v22.22.3/bin/node",
+            "/private/tmp/expert-ai-agents-p2-03/.poc-state/book-deps/node_modules/eslint/bin/eslint.js",
+            "--config",
+            "/private/tmp/expert-ai-agents-p2-03/acceptance/books/eslint.config.cjs",
+            "/private/tmp/expert-ai-agents-p2-03/.poc-state/workspaces/12/apps/books/src"
+          ],
+          "exit_code": 0,
+          "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "name": "prettier",
+          "command": [
+            "/Users/nishant/.nvm/versions/node/v22.22.3/bin/node",
+            "/private/tmp/expert-ai-agents-p2-03/.poc-state/book-deps/node_modules/prettier/bin/prettier.cjs",
+            "--check",
+            "/private/tmp/expert-ai-agents-p2-03/.poc-state/workspaces/12/apps/books/src"
+          ],
+          "exit_code": 0,
+          "log_sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+        },
+        {
+          "name": "unit",
+          "command": [
+            "/Users/nishant/.nvm/versions/node/v22.22.3/bin/node",
+            "--test",
+            "--test-name-pattern=unit:",
+            "/private/tmp/expert-ai-agents-p2-03/acceptance/books/checks.cjs"
+          ],
+          "exit_code": 0,
+          "log_sha256": "bbb555097afee8549f2f1ce6afeecfd59688701296169158233c1fd44df79f43"
+        },
+        {
+          "name": "integration",
+          "command": [
+            "/Users/nishant/.nvm/versions/node/v22.22.3/bin/node",
+            "--test",
+            "--test-name-pattern=integration:",
+            "/private/tmp/expert-ai-agents-p2-03/acceptance/books/checks.cjs"
+          ],
+          "exit_code": 0,
+          "log_sha256": "38a1de05be08111671b39e2e815b800ef997d1ddd3520747da55750e251eba5e"
+        },
+        {
+          "name": "api",
+          "command": [
+            "/Users/nishant/.nvm/versions/node/v22.22.3/bin/node",
+            "--test",
+            "--test-name-pattern=api:",
+            "/private/tmp/expert-ai-agents-p2-03/acceptance/books/checks.cjs"
+          ],
+          "exit_code": 0,
+          "log_sha256": "fcf9d85d7dee0d0a6e090ce506c7cbf0384861029f2786eecaac443e5d029717"
+        },
+        {
+          "name": "solid",
+          "command": [
+            "/Users/nishant/.nvm/versions/node/v22.22.3/bin/node",
+            "--test",
+            "--test-name-pattern=solid:",
+            "/private/tmp/expert-ai-agents-p2-03/acceptance/books/solid.cjs"
+          ],
+          "exit_code": 0,
+          "log_sha256": "8622b13cdb4c608b33bae3d4600148aa1aa654ac1cefc39bfb70cf3b1cb88c7c"
+        }
+      ],
+      "attempts": [
+        {
+          "attempt": 1,
+          "model_seconds": 88.69,
+          "usage": {
+            "input_tokens": 219950,
+            "cached_input_tokens": 190848,
+            "output_tokens": 4012
+          },
+          "failed_check": null
+        }
+      ],
+      "passing_attempt": 1,
+      "source_sha256": {
+        "apps/books/src/app.module.ts": "f0629178a65dce15e47368edc478d231b87b6604b9808707f2d446756c6fa770",
+        "apps/books/src/books/book.repository.ts": "91d6cbfbef637dc248aaf8cc6b76f88dc2aac059ee561081a13a8db4df9ad1e7",
+        "apps/books/src/books/book.ts": "089cb58aa7545ebb49a2dcac01c1eafaa8459f638fc14326b5a3619d2265ef16",
+        "apps/books/src/books/books.controller.ts": "cfde34cf031679e25478ededf5cd45eb2c65346676caebc9eaf7306616a47a11",
+        "apps/books/src/books/books.module.ts": "3688aadbc874e07951af089ee44f848295fb20b1753572b75d5af1df9b36f2af",
+        "apps/books/src/books/books.service.ts": "97b95c620093bade92599b0c896ec2e98696ff3a20a57f7c3cd670bb613c61a6",
+        "apps/books/src/books/dto/create-book.dto.ts": "c57f49968198d359d7028d95491f77863d7645f28c07ddeb0512040add17d2d8",
+        "apps/books/src/books/dto/update-book.dto.ts": "5d1b5ca5e90e431d1da04d41f9eb1c9fb18ca50dad49ac4a39a35ecc59ee73fc",
+        "apps/books/src/books/in-memory-book.repository.ts": "b6a4af24756ca0fac532e64f61a5a47d39c4631611de7ca4cbb316cd8cb18e60"
+      },
+      "diff_sha256": "545ee00089fe75ca19926315623240e29aae009e38dd4cf2ec61334658b88184",
+      "frozen_inputs_sha256": "b90d8d7c5f5c23c2255e5a78ba09847dcbb816dbabf8ffd35d670e592c9a0ced",
+      "model_configuration": {
+        "model": "gpt-6.1-sol",
+        "model_reasoning_effort": "medium"
+      },
+      "pushed": true
+    },
+    "duplicate_prevention": "passed",
+    "human_solution_edits": 0
+  },
+  "regressions": {
+    "command": "python3 -m unittest discover -s tests -v",
+    "passed": 84,
+    "skipped": 0,
+    "phase_1": 53,
+    "profile": 4,
+    "p2_02": 16,
+    "p2_03": 11
+  },
+  "starter_verification": {
+    "build": 0,
+    "typecheck": 0,
+    "lint": 0,
+    "prettier": 0,
+    "GET /books": 404,
+    "manual_book_implementation": false
+  },
+  "intervention": {
+    "user": "supplied issue scope and execution/push authorization",
+    "bootstrap_codex": [
+      "prepared generic starter and independent tests",
+      "copied installed packages",
+      "froze requirements/profile/context/environment/protocol",
+      "configured local allowlist and created owner task",
+      "enabled label and started/stopped isolated worker",
+      "read-only independent architecture review"
+    ],
+    "manual_solution_edits": 0,
+    "repair_calls": 0
+  },
+  "review": {
+    "SRP": "DTO validation, delegating controller, business service and storage repository separated",
+    "OCP_DIP": "BookRepository abstraction injected via Nest useClass binding",
+    "LSP_ISP": "small typed repository contract, defensive copies, substitutable in-memory implementation",
+    "scope": "in-memory only; no auth/database/deployment; structural/review evidence is not formal proof"
+  },
+  "artifact_retention": {
+    "raw_jsonl_and_logs": "/private/tmp/expert-ai-agents-p2-03/.poc-state/artifacts/12",
+    "dependencies": "/private/tmp/expert-ai-agents-p2-03/.poc-state/book-deps/node_modules",
+    "note": "machine-local copies retained and fingerprinted; not vendored or installed; frozen Git inputs and solution branch are durable"
+  },
+  "p2_04_started": false
+}

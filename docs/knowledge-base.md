@@ -1,5 +1,57 @@
 # Knowledge Base
 
+## P2-03 Books API execution and findings — 2026-12-12
+
+- Clean pre-solution starter: `4f98202e2e293a4610a70183bb8bb08c6cbcc44d`.
+  Only empty AppModule and generic NestJS/Fastify bootstrap existed; build,
+  typecheck, lint and formatting passed, and actual `GET /books` returned 404.
+  No Book implementation or reference solution was manually seeded.
+- Frozen inputs: [benchmarks/p2-03/inputs.json](../benchmarks/p2-03/inputs.json),
+  committed before enabling the task. Requirements, independent acceptance suite,
+  profile, pre-task KB context, prompt, dependency fingerprint, model/tool versions
+  and the bounded repair protocol are separate from solution/post-task learning.
+  P2-04 has not been run. Copied installed dependencies were reused; no install.
+- [Owner task #12](https://github.com/nishantv-1/expert-ai-agents/issues/12) was
+  automatically claimed through the existing development worker; [actual result](https://github.com/nishantv-1/expert-ai-agents/issues/12#issuecomment-7651672339).
+  First model call: **88.69s**; total task including independent checks and push:
+  **115.33s**. Configured model `gpt-6.1-sol`, medium reasoning; no model override.
+  CLI usage: **219,950 input**, **190,848 cached input**, **4,012 output tokens**.
+  These are emitted CLI counts, not an estimated cost or benchmark comparison.
+- All **8 check stages passed**: build, strict typecheck, ESLint, Prettier,
+  unit (4), integration (3), HTTP API (10), structural SOLID (1).
+  Generated solution: `896f3c56c8cc08552b970ea603b3f8c89cf7ad63`, pushed only to
+  `feature/p2-03-books-001`. Changed nine TypeScript files under `apps/books/src/`.
+  No failed implementation/repair attempts; no human source edits.
+- Independent architectural review: controller methods delegate to a DI service;
+  DTOs own validation/trim behavior; service owns uniqueness/not-found rules;
+  storage sits behind `BookRepository`, bound to `InMemoryBookRepository` by Nest
+  DI. The small repository interface and defensive copies support substitutability
+  without leaking mutable stored objects. Updates explicitly preserve omitted
+  fields/id; uniqueness checks and saves are synchronous within this in-memory
+  process. This is concrete structural/review evidence, not formal SOLID proof.
+- Human intervention was limited to starter/tests/requirements preparation,
+  dependency copying, local allowlist configuration, owner issue/label creation,
+  worker start/stop and independent review. Model-generated code was not edited.
+  Repeat polls preserved commit, ledger and result comments; worker drained cleanly.
+  No database, authentication, deployment, persistence guarantee or production
+  readiness is claimed. In-memory data disappears when the app restarts.
+- Final suite: **84 tests passed** (53 Phase 1, 4 profile, 16 P2-02, 11 P2-03),
+  including bounded within-claim repairs with no failed-code push. Compilation and
+  whitespace checks passed. [Durable post-task receipt](../evidence/p2-03/result.json)
+  retains commands, hashes, metrics, runtime paths and intervention separately
+  from frozen inputs. Original starter, inputs, copied dependency fingerprint,
+  model configuration and installed Phase 1 state were reverified unchanged.
+- **Event-log startup resource leak (review finding, VERIFIED):** an intermediate
+  `scripts/poc_runner.py::run_codex` opened the JSONL stream before Popen without
+  closing it when process startup failed. Fix: close on startup exception and on
+  normal cleanup. Failed runtime attempts: none; injected Popen failure regression
+  verifies stream closure and no CLI model/config overrides.
+- **Unavailable token metrics represented as zero (review finding, VERIFIED):**
+  an initial telemetry parser defaulted absent usage keys to zero. Fix in
+  `scripts/book_tasks.py::usage`: unknown fields are null and absent usage is
+  unavailable; sum only explicitly emitted integers. A focused malformed/missing
+  telemetry regression verifies this; actual task emitted all three counts above.
+
 ## P2-02 implementation findings — 2026-12-12
 
 - **Resolved fixture defect (deliberate smoke baseline, VERIFIED):** baseline
