@@ -5,6 +5,7 @@ import argparse
 import contextlib
 import fcntl
 import hashlib
+import http.client
 import json
 import os
 from pathlib import Path
@@ -27,10 +28,20 @@ PAYLOAD = {
     "task": "write-poc-evidence",
 }
 EVIDENCE = "ChatGPT → GitHub → Codex: AUTOMATIC PASS\n"
+MAX_API_RETRIES = 2
+TRANSIENT_HTTP_CODES = {408, 429, 500, 502, 503, 504}
+UNCERTAIN_OUTCOME = (
+    "Execution interrupted before a verified outcome was saved. Task outcome is uncertain; "
+    "automatic retry disabled. Manual review required."
+)
 
 
 class RunnerError(Exception):
     """Messages are static and safe to publish; never include subprocess/API output."""
+
+
+class TransientAPIError(RunnerError):
+    """A temporary API failure; a write may have been accepted by GitHub."""
 
 
 def keychain_token():
@@ -70,14 +81,25 @@ class GitHub:
                      "X-GitHub-Api-Version": "2022-11-28",
                      "Content-Type": "application/json", "User-Agent": "p1-02-poc"},
         )
-        try:
-            with self._opener.open(request, timeout=20) as response:
-                return json.load(response)
-        except urllib.error.HTTPError as error:
-            error.close()
-            raise RunnerError(f"GitHub HTTP {error.code}") from None
-        except (OSError, ValueError):
-            raise RunnerError("GitHub request failed") from None
+        for attempt in range(MAX_API_RETRIES + 1):
+            try:
+                with self._opener.open(request, timeout=20) as response:
+                    return json.load(response)
+            except urllib.error.HTTPError as error:
+                error.close()
+                if error.code not in TRANSIENT_HTTP_CODES:
+                    raise RunnerError(f"GitHub HTTP {error.code}") from None
+                failure = f"GitHub HTTP {error.code}"
+            except (OSError, http.client.HTTPException):
+                failure = "GitHub request failed"
+            except ValueError:
+                # A malformed write response also leaves its acceptance uncertain.
+                error_type = RunnerError if method == "GET" else TransientAPIError
+                raise error_type("Invalid GitHub response") from None
+            # Only reads are safe to repeat here. Comment writes reconcile first.
+            if method != "GET" or attempt == MAX_API_RETRIES:
+                raise TransientAPIError(failure) from None
+            time.sleep(2 ** attempt)
 
     def pages(self, path):
         for page in range(1, 101):
@@ -90,7 +112,19 @@ class GitHub:
         raise RunnerError("GitHub pagination limit reached")
 
     def comment(self, number, body):
-        return self.request("POST", f"/issues/{number}/comments", {"body": body})
+        for attempt in range(MAX_API_RETRIES + 1):
+            # Covers lost POST responses and a crash before reported=True was saved.
+            # A failed read must propagate: never blindly retry an uncertain write.
+            for comment in self.pages(f"/issues/{number}/comments?"):
+                if (comment.get("body") == body
+                        and comment.get("user", {}).get("login") == OWNER):
+                    return comment
+            try:
+                return self.request("POST", f"/issues/{number}/comments", {"body": body})
+            except TransientAPIError:
+                if attempt == MAX_API_RETRIES:
+                    raise
+                time.sleep(2 ** attempt)
 
 
 def authorized(issue):
@@ -202,20 +236,29 @@ def report(record):
         body += ("Verification: Codex exit 0; only `evidence.txt` exists outside Git metadata; "
                  "file is not a symlink; exact UTF-8 bytes and trailing newline checked.\n\n"
                  f"```text\n{EVIDENCE}```\nSHA-256: `{record['sha256']}`\n")
+    elif record["status"] == "interrupted":
+        body += UNCERTAIN_OUTCOME
     else:
-        body += record.get("error", "Execution interrupted; automatic retry disabled.")
+        body += record.get("error", "Local execution failed; raw output withheld.")
     return body
 
 
 def poll(github, state_dir, codex, timeout, lock_fd):
     state = load_state(state_dir)
     passed = True
+    # Persist ALL interrupted claims before the first API call can fail.
+    recovered = False
+    for record in state.values():
+        if record["status"] == "running":
+            record.update(status="interrupted", reported=False)
+            recovered = True
+    if recovered:
+        save_state(state_dir, state)
     # Recover reporting after a crash/API outage without ever re-executing a task.
     for key, record in state.items():
-        if record["status"] == "running":
-            record["status"] = "interrupted"
-            save_state(state_dir, state)
         if not record.get("reported"):
+            if record["status"] == "interrupted":
+                passed = False
             github.comment(int(key), report(record))
             record["reported"] = True
             save_state(state_dir, state)

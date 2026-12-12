@@ -1,5 +1,34 @@
 # Knowledge Base
 
+## P1-04 restart recovery — 2026-12-12
+
+- **API outage blocked recovery of later interrupted claims:** recovery previously
+  changed one record and then attempted publication before examining the next.
+  All `running` records are now durably changed to `interrupted` before the first
+  API call, including records with an inconsistent `reported=True` flag.
+- **Unknown outcomes were not explicit and recovery returned success:** an
+  interrupted task now reports that its outcome is uncertain and requires manual
+  review. Recovering an unreported interruption returns failure for `--once`.
+  Existing artifacts do not imply success; only a saved verified outcome does.
+  Every existing claim continues to prevent re-execution.
+- **Temporary API failures had no bounded retry policy:** transient HTTP statuses,
+  connection failures and timeouts now receive at most two retries per operation
+  (three attempts total), with 1/2-second delays. Permanent errors fail immediately.
+  A later poll can retry pending publication with a fresh API budget; no task is
+  automatically retried. No new ledger, schema version or dependency is needed.
+- **Accepted status writes could be duplicated after losing their response:**
+  publication checks for an exact owner-authored comment before each POST, including
+  on restart. If that read fails, the runner stops publication rather than blindly
+  repeating the write. Read visibility delays can still duplicate a status comment;
+  this is not a distributed exactly-once delivery guarantee.
+- Verification: `python3 -m unittest discover -s tests -v` — 30 tests passed,
+  retaining all P1-02 regressions. A real local Python process exits abruptly after
+  creating evidence but before saving the outcome; a fresh poll reports uncertainty
+  and never calls execution. Additional tests cover saved verified outcomes, two
+  interrupted records during an outage, bounded API retries, permanent errors,
+  lost POST responses, reporting outages and credential-safe failures. GitHub is
+  simulated in these focused regressions; no new live Codex task is required.
+
 ## P1-02 implementation — 2026-12-12
 
 - **Duplicate execution after result publication fails:** persist the claim before

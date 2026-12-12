@@ -46,16 +46,30 @@ never commits, pushes, merges or closes issues automatically.
 **before** execution; a process lock prevents concurrent local runners and is
 inherited by Codex so a runner crash cannot immediately unlock a live execution.
 Timeouts and interruption kill the command process group. An unfinished claim is
-reported as interrupted on restart and never automatically retried. Failed result
-publication is retried from the ledger without rerunning Codex. Owner-authored
-status markers also suppress repeats if the local ledger is lost.
+reported as interrupted on restart and never automatically retried. P1-04 saves
+all interrupted claims before making API calls and explicitly reports the outcome
+as uncertain, requiring manual review. An existing artifact alone is not proof of
+successful execution. A poll recovering an unreported interruption exits nonzero
+with `--once`. Saved verified outcomes are preserved and reported without rerunning
+Codex. Owner-authored status markers also suppress repeats if the local ledger is lost.
+
+Transient API failures (HTTP 408, 429, 500, 502, 503, 504, connection failures and
+timeouts) receive at most **two retries per operation**, after 1 and 2 seconds.
+Permanent errors such as 401/403/404 are not retried within the operation. Each
+read is bounded to three attempts; each status publication is bounded to three
+POST attempts, with independently bounded reads checking for an exact
+owner-authored copy before each POST. This also reconciles a lost write response
+or a crash before `reported=True` was saved. If reconciliation fails, no POST is
+attempted. Unpublished results stay in the existing ledger; a later poll/restart
+can try publication again with a fresh API retry budget, never re-executing Codex.
 
 Limits: one trusted Mac/workspace, not a distributed scheduler. Preserve the
 ledger and issue markers; deleting both removes duplicate protection. A crash
-after posting but before saving may duplicate a status comment, never an execution
-while the ledger is retained. Authorization is a snapshot, not continuous
+after posting but before saving is reconciled against owner-authored comments.
+GitHub read visibility delays can still duplicate a status comment; execution is
+never repeated while the ledger is retained. Authorization is a snapshot, not continuous
 revocation. No arbitrary coding tasks, untrusted repository code, automatic
-retries, remote atomic claims, launchd, dependencies or dashboards. Sandbox and
+task retries, remote atomic claims, launchd, dependencies or dashboards. Sandbox and
 fixed prompts are not a general adversarial-code isolation boundary. Polling
 supports up to 10,000 issues/comments per query, then fails closed. API operations
 have a 20-second timeout; Keychain and Git initialization have 10-second timeouts.

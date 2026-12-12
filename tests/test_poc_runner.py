@@ -1,4 +1,6 @@
 import hashlib
+import http.client
+import io
 import json
 import os
 from pathlib import Path
@@ -6,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import urllib.error
 from unittest import mock
 
 from scripts import poc_runner as runner
@@ -75,6 +78,109 @@ class AuthorizationTests(unittest.TestCase):
             runner.NoRedirect().redirect_request(None, None, 302, "", {}, "https://evil.invalid")
 
 
+class APIRetryTests(unittest.TestCase):
+    def setUp(self):
+        self.github = runner.GitHub("SIMULATED_SECRET")
+        sleep_patch = mock.patch.object(runner.time, "sleep")
+        self.sleep = sleep_patch.start()
+        self.addCleanup(sleep_patch.stop)
+
+    def http_error(self, code):
+        return urllib.error.HTTPError("https://example.invalid", code, "SIMULATED_SECRET", {}, None)
+
+    def test_transient_read_succeeds_on_second_retry(self):
+        self.github._opener.open = mock.Mock(side_effect=[
+            self.http_error(503), urllib.error.URLError("SIMULATED_SECRET"), io.BytesIO(b'[]')])
+        self.assertEqual(self.github.request("GET", "/issues"), [])
+        self.assertEqual(self.github._opener.open.call_count, 3)
+        self.assertEqual(self.sleep.call_args_list, [mock.call(1), mock.call(2)])
+
+    def test_transient_reads_stop_after_two_retries(self):
+        failures = [408, 429, 500, 502, 503, 504, "network", "timeout", "partial"]
+        for failure in failures:
+            with self.subTest(failure=failure):
+                self.sleep.reset_mock()
+                def error(*args, **kwargs):
+                    if failure == "network":
+                        raise urllib.error.URLError("SIMULATED_SECRET")
+                    if failure == "timeout":
+                        raise TimeoutError("SIMULATED_SECRET")
+                    if failure == "partial":
+                        raise http.client.IncompleteRead(b"SIMULATED_SECRET")
+                    raise self.http_error(failure)
+                self.github._opener.open = mock.Mock(side_effect=error)
+                with self.assertRaises(runner.TransientAPIError) as caught:
+                    self.github.request("GET", "/issues")
+                self.assertNotIn("SIMULATED_SECRET", str(caught.exception))
+                self.assertEqual(self.github._opener.open.call_count, 3)
+                self.assertEqual(self.sleep.call_count, 2)
+
+    def test_permanent_failures_and_invalid_reads_are_not_retried(self):
+        for code in (400, 401, 403, 404, 422):
+            with self.subTest(code=code):
+                self.github._opener.open = mock.Mock(side_effect=self.http_error(code))
+                with self.assertRaisesRegex(runner.RunnerError, f"^GitHub HTTP {code}$"):
+                    self.github.request("GET", "/issues")
+                self.github._opener.open.assert_called_once()
+        self.github._opener.open = mock.Mock(return_value=io.BytesIO(b"not JSON"))
+        with self.assertRaisesRegex(runner.RunnerError, "^Invalid GitHub response$"):
+            self.github.request("GET", "/issues")
+        self.github._opener.open.assert_called_once()
+        self.sleep.assert_not_called()
+
+    def test_accepted_comment_with_lost_response_is_reconciled(self):
+        body = "execution result"
+        accepted = {"body": body, "user": {"login": runner.OWNER}}
+        self.github.request = mock.Mock(side_effect=[
+            [], runner.TransientAPIError("GitHub request failed"), [accepted]])
+        self.assertEqual(self.github.comment(2, body), accepted)
+        self.assertEqual([call.args[0] for call in self.github.request.call_args_list], ["GET", "POST", "GET"])
+
+    def test_already_published_comment_is_not_posted_again(self):
+        accepted = {"body": "execution result", "user": {"login": runner.OWNER}}
+        self.github.request = mock.Mock(return_value=[accepted])
+        self.assertEqual(self.github.comment(2, accepted["body"]), accepted)
+        self.github.request.assert_called_once()
+
+    def test_comment_write_is_retried_at_most_twice(self):
+        self.github.request = mock.Mock(side_effect=[
+            [], runner.TransientAPIError("GitHub HTTP 503"),
+            [], runner.TransientAPIError("GitHub HTTP 503"),
+            [], runner.TransientAPIError("GitHub HTTP 503")])
+        with self.assertRaises(runner.TransientAPIError):
+            self.github.comment(2, "execution result")
+        self.assertEqual([call.args[0] for call in self.github.request.call_args_list],
+                         ["GET", "POST", "GET", "POST", "GET", "POST"])
+        self.assertEqual(self.sleep.call_args_list, [mock.call(1), mock.call(2)])
+
+    def test_comment_request_layers_do_not_multiply_write_retries(self):
+        methods = []
+        def open_request(request, **kwargs):
+            methods.append(request.get_method())
+            if request.get_method() == "POST":
+                raise self.http_error(503)
+            return io.BytesIO(b'[]')
+        self.github._opener.open = mock.Mock(side_effect=open_request)
+        with self.assertRaisesRegex(runner.TransientAPIError, "^GitHub HTTP 503$"):
+            self.github.comment(2, "execution result")
+        self.assertEqual(methods, ["GET", "POST", "GET", "POST", "GET", "POST"])
+        self.assertEqual(self.sleep.call_args_list, [mock.call(1), mock.call(2)])
+
+    def test_failed_reconciliation_never_blindly_reposts(self):
+        self.github.request = mock.Mock(side_effect=[
+            [], runner.TransientAPIError("GitHub request failed"),
+            runner.TransientAPIError("GitHub request failed")])
+        with self.assertRaises(runner.TransientAPIError):
+            self.github.comment(2, "execution result")
+        self.assertEqual([call.args[0] for call in self.github.request.call_args_list], ["GET", "POST", "GET"])
+
+    def test_other_authors_cannot_suppress_status_reporting(self):
+        forged = {"body": "execution result", "user": {"login": "attacker"}}
+        self.github.request = mock.Mock(side_effect=[[forged], {"id": 1}])
+        self.assertEqual(self.github.comment(2, forged["body"]), {"id": 1})
+        self.assertEqual(self.github.request.call_args_list[-1].args[0], "POST")
+
+
 class ExecutionTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -140,10 +246,65 @@ class ExecutionTests(unittest.TestCase):
     def test_interrupted_claim_is_reported_and_never_retried(self):
         runner.save_state(self.root, {"2": {"status": "running", "reported": False}})
         with mock.patch.object(runner, "execute") as execute:
-            self.poll()
+            self.assertFalse(self.poll())
+            self.assertTrue(self.poll())
         execute.assert_not_called()
         self.assertEqual(runner.load_state(self.root)["2"]["status"], "interrupted")
         self.assertIn("automatic retry disabled", self.github.comments[-1]["body"])
+        self.assertIn("outcome is uncertain", self.github.comments[-1]["body"])
+        self.assertIn("Manual review required", self.github.comments[-1]["body"])
+
+    def test_all_interrupted_claims_are_saved_before_api_failure(self):
+        runner.save_state(self.root, {"2": {"status": "running", "reported": False},
+                                      "3": {"status": "running", "reported": True}})
+        with mock.patch.object(self.github, "comment", side_effect=runner.TransientAPIError("GitHub HTTP 503")):
+            with mock.patch.object(runner, "execute") as execute:
+                with self.assertRaises(runner.TransientAPIError):
+                    self.poll()
+                execute.assert_not_called()
+        state = runner.load_state(self.root)
+        self.assertEqual([record["status"] for record in state.values()], ["interrupted", "interrupted"])
+        self.assertTrue(all(not record["reported"] for record in state.values()))
+        with mock.patch.object(runner, "execute") as execute:
+            self.assertFalse(self.poll())
+            self.poll()
+            execute.assert_not_called()
+        self.assertEqual(len(self.github.comments), 2)
+
+    def test_process_crash_after_artifact_write_is_uncertain_on_restart(self):
+        code = (
+            "import os, sys\nfrom pathlib import Path\n"
+            "sys.path.insert(0, 'tests')\n"
+            "from test_poc_runner import FakeGitHub\nfrom scripts import poc_runner as r\n"
+            "def crash(*args):\n"
+            "    p = args[1]\n    p.mkdir(parents=True)\n"
+            "    (p / 'evidence.txt').write_bytes(r.EVIDENCE.encode())\n    os._exit(9)\n"
+            "r.execute = crash\n"
+            f"state = Path({str(self.root)!r})\n"
+            "with r.workspace_lock(state) as lock:\n"
+            "    r.poll(FakeGitHub(), state, '/existing/codex', 1, lock)\n"
+        )
+        result = subprocess.run([sys.executable, "-c", code], cwd=runner.ROOT,
+                                capture_output=True, text=True, timeout=10)
+        self.assertEqual(result.returncode, 9, result.stderr)
+        self.assertEqual(runner.load_state(self.root)["2"]["status"], "running")
+        self.assertTrue((self.root / "workspaces/2/evidence.txt").exists())
+        with runner.workspace_lock(self.root):
+            with mock.patch.object(runner, "execute") as execute:
+                self.assertFalse(self.poll())
+                self.poll()
+                execute.assert_not_called()
+        self.assertIn("outcome is uncertain", self.github.comments[-1]["body"])
+        self.assertNotIn("**passed**", self.github.comments[-1]["body"])
+
+    def test_saved_verified_outcome_survives_restart_without_execution(self):
+        runner.save_state(self.root, {"2": {"status": "passed", "reported": False, "sha256": "saved-digest"}})
+        with mock.patch.object(runner, "execute") as execute:
+            self.assertTrue(self.poll())
+            self.poll()
+            execute.assert_not_called()
+        self.assertIn("saved-digest", self.github.comments[-1]["body"])
+        self.assertEqual(len(self.github.comments), 1)
 
     def test_timeout_is_published_and_not_retried(self):
         with mock.patch.object(runner, "execute", side_effect=subprocess.TimeoutExpired("codex", 1)) as execute:
