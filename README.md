@@ -149,3 +149,21 @@ publication and local setup. `--once` exits nonzero for task or runner failures.
 
 See [the Knowledge Base](docs/knowledge-base.md) for resolved defects and live
 verification evidence. The earlier manual smoke test is in `integration-check.md`.
+
+P2-01 adds a [backend instruction profile](profiles/backend.md) for manual use
+with the existing Codex CLI/model. It is not a claim of proven backend expertise,
+a new CLI configuration profile, or an extension of the Phase 1 task runner.
+From this repository/worktree, this read-only bootstrap checks a deliberately
+incomplete task without modifying another repository or starting P2-02:
+
+```sh
+python3 - <<'PY' | codex --no-daemon --ask-for-approval never exec --ephemeral --sandbox read-only -C "$PWD" -
+from pathlib import Path
+print(Path("profiles/backend.md").read_text())
+print("\nAuthorized task: Assess readiness of 'Implement an endpoint.' No target backend or acceptance criteria are supplied. Do not implement, modify files, use external services or delegate. Report missing requirements, selected knowledge paths, applicable checks and verification limits.")
+PY
+```
+
+Offline profile checks: `python3 -m unittest discover -s tests -p 'test_backend_profile.py' -v`.
+This checks the instruction contract and links; it does not prove engineering
+skill or replace real build/typecheck/lint/Prettier/unit/integration/API evidence.

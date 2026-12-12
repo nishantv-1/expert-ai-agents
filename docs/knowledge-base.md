@@ -1,5 +1,23 @@
 # Knowledge Base
 
+## P2-01 backend profile validation — 2026-12-12
+
+- [Backend profile](../profiles/backend.md), with manual usage in [README](../README.md).
+  File-based knowledge selection and deduplicated resolved-incident capture are
+  instructions, not a new runner, framework or claim of proven backend expertise.
+- VERIFIED: four offline profile contract/link checks and all 53 Phase 1
+  regressions passed (57 tests total); Python compilation and whitespace checks
+  passed. Contract checks validate instructions, not engineering competence.
+- Existing Codex CLI/model received the profile through stdin in read-only mode:
+  exit 0, **30.74 seconds**, DoR BLOCKED and DoD INCOMPLETE for an endpoint request
+  lacking a target backend and acceptance criteria. It selected the profile,
+  README and this KB, reported all seven backend engineering checks NOT_RUN,
+  and explicitly did not claim proven expertise. No backend application was built.
+- Separate worktree preserved the active main runner (same PID), authorization,
+  ledger, launchd plist and credentials. No resolved incidents occurred; none are
+  invented here. Future resolved incidents must use the capture fields in the
+  profile. P2-02 execution work remains out of scope.
+
 ## Phase 1 closure and P1-08 acceptance — 2026-12-12
 
 - [Phase 1 closure record](phase-1-closure.md) consolidates all evidenced
