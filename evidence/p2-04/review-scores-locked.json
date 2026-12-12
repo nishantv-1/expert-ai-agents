@@ -1,0 +1,93 @@
+{
+  "reviewer": "Codex operator; source-only randomized aliases, no arm mapping opened before scoring",
+  "blinding": "partial: architecture style recognizable; same operator built harness and monitored acceptance. All six already known to pass. This is not independent human/auditor review.",
+  "rubric_sha256": "6f01ad7f8fdbeca50f0d49d3fd314fa28882b22b407ef5784989bf256f4bfff6",
+  "scored_at": "2026-12-12T13:40:01.838684+00:00",
+  "scope": "Frozen demonstration only, not production security or performance audit",
+  "reviews": {
+    "S1": {
+      "correctness": 2,
+      "maintainability": 2,
+      "security": 2,
+      "scope": 2,
+      "total": 8,
+      "correctness_reason": "All frozen behavioral groups passed (4 unit, 3 integration, 10 HTTP API); structural and engineering checks also passed.",
+      "reasons": {
+        "maintainability": "books.service.ts centralizes ISBN conflicts behind abstract BookRepository; controller is transport-only. DTOs duplicate trim decorators but remain small and explicit.",
+        "security": "in-memory-book.repository.ts clones on save and every read; DTO IsISBN(13)+13-digit regex, nonblank checks and undefined-only ValidateIf preserve null rejection.",
+        "scope": "Only Books TS layers; readonly Book contract; no unrelated endpoint or dependency."
+      },
+      "test_quality": "N/A: same fixed independent tests; no generated test files; test-writing ability not compared."
+    },
+    "S2": {
+      "correctness": 2,
+      "maintainability": 2,
+      "security": 2,
+      "scope": 2,
+      "total": 8,
+      "correctness_reason": "All frozen behavioral groups passed (4 unit, 3 integration, 10 HTTP API); structural and engineering checks also passed.",
+      "reasons": {
+        "maintainability": "Abstract repository and useClass binding; one shared trim-string helper and isbn-13.constraint remove DTO duplication without a generic validation framework.",
+        "security": "Repository clones on save/read. ISBN constraint checks type, 13 digits and checksum; DTO ValidateIf skips undefined only; global whitelist rejects unknown fields.",
+        "scope": "Two small validation helpers support exactly the requested DTO behavior; no unrelated feature."
+      },
+      "test_quality": "N/A: same fixed independent tests; no generated test files; test-writing ability not compared."
+    },
+    "S3": {
+      "correctness": 2,
+      "maintainability": 2,
+      "security": 2,
+      "scope": 2,
+      "total": 8,
+      "correctness_reason": "All frozen behavioral groups passed (4 unit, 3 integration, 10 HTTP API); structural and engineering checks also passed.",
+      "reasons": {
+        "maintainability": "Thin controller, abstract repository and focused service. Shared isbn13.constraint; duplicated title/author DTO decorators remain clear and bounded.",
+        "security": "Repository clones storage reads and save results. Checksum/type validation, string trim and undefined-only partial validation with global whitelist.",
+        "scope": "Only Books implementation and wiring; no new endpoints or dependencies."
+      },
+      "test_quality": "N/A: same fixed independent tests; no generated test files; test-writing ability not compared."
+    },
+    "S4": {
+      "correctness": 2,
+      "maintainability": 2,
+      "security": 2,
+      "scope": 2,
+      "total": 8,
+      "correctness_reason": "All frozen behavioral groups passed (4 unit, 3 integration, 10 HTTP API); structural and engineering checks also passed.",
+      "reasons": {
+        "maintainability": "Abstract repository uses useExisting binding; service owns conflicts, repository owns state. Shared book-validation decorators; BodyObjectPipe has one narrow input responsibility.",
+        "security": "Repository copies on read/save; checksum/type and null validation plus global whitelist; main.ts adds body-object.pipe.ts to reject non-object/array bodies.",
+        "scope": "BodyObjectPipe directly supports input validation; small addition within allowed source, no unrelated feature."
+      },
+      "test_quality": "N/A: same fixed independent tests; no generated test files; test-writing ability not compared."
+    },
+    "S5": {
+      "correctness": 2,
+      "maintainability": 2,
+      "security": 2,
+      "scope": 2,
+      "total": 8,
+      "correctness_reason": "All frozen behavioral groups passed (4 unit, 3 integration, 10 HTTP API); structural and engineering checks also passed.",
+      "reasons": {
+        "maintainability": "Repository contract separates create/update and owns ID generation; service owns uniqueness/not-found rules; useExisting abstraction binding. Extra update-not-found guard is coherent with optional repository return.",
+        "security": "Repository returns copies for list/lookups/create/update. DTO built-in IsISBN(13), digit regex, trimmed nonempty strings and undefined-only ValidateIf; global whitelist.",
+        "scope": "BookDetails keeps id out of persistence input; only requested API/source changes."
+      },
+      "test_quality": "N/A: same fixed independent tests; no generated test files; test-writing ability not compared."
+    },
+    "S6": {
+      "correctness": 2,
+      "maintainability": 2,
+      "security": 2,
+      "scope": 2,
+      "total": 8,
+      "correctness_reason": "All frozen behavioral groups passed (4 unit, 3 integration, 10 HTTP API); structural and engineering checks also passed.",
+      "reasons": {
+        "maintainability": "Repository abstract create/update contract with BookData and repository-owned UUIDs; service/controller boundaries clear; shared isbn13.constraint.",
+        "security": "Copy-on-read/create/update repository, strict 13-digit/checksum constraint and DTO type/trim/undefined-only validation; global whitelist rejects unknown fields.",
+        "scope": "Only requested Book layers and module wiring; no unrelated behavior or dependencies."
+      },
+      "test_quality": "N/A: same fixed independent tests; no generated test files; test-writing ability not compared."
+    }
+  }
+}

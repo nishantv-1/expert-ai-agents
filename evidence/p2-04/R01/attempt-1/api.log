@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: api: creates trimmed book with generated id
+ok 1 - api: creates trimmed book with generated id
+  ---
+  duration_ms: 305.459072
+  type: 'test'
+  ...
+# Subtest: api: list returns created books
+ok 2 - api: list returns created books
+  ---
+  duration_ms: 34.218738
+  type: 'test'
+  ...
+# Subtest: api: retrieves existing book
+ok 3 - api: retrieves existing book
+  ---
+  duration_ms: 47.868815
+  type: 'test'
+  ...
+# Subtest: api: missing GET and PATCH return 404
+ok 4 - api: missing GET and PATCH return 404
+  ---
+  duration_ms: 25.545995
+  type: 'test'
+  ...
+# Subtest: api: invalid create DTOs return 400
+ok 5 - api: invalid create DTOs return 400
+  ---
+  duration_ms: 30.418128
+  type: 'test'
+  ...
+# Subtest: api: invalid ISBN checksum returns 400
+ok 6 - api: invalid ISBN checksum returns 400
+  ---
+  duration_ms: 23.332191
+  type: 'test'
+  ...
+# Subtest: api: duplicate create returns 409
+ok 7 - api: duplicate create returns 409
+  ---
+  duration_ms: 13.525923
+  type: 'test'
+  ...
+# Subtest: api: update uniqueness and own ISBN
+ok 8 - api: update uniqueness and own ISBN
+  ---
+  duration_ms: 46.196264
+  type: 'test'
+  ...
+# Subtest: api: partial updates preserve omitted fields and id
+ok 9 - api: partial updates preserve omitted fields and id
+  ---
+  duration_ms: 16.178182
+  type: 'test'
+  ...
+# Subtest: api: invalid update DTOs return 400 and preserve data
+ok 10 - api: invalid update DTOs return 400 and preserve data
+  ---
+  duration_ms: 31.794709
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1249.591466

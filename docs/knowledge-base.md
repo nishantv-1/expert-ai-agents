@@ -1,3 +1,18 @@
+## P2-04 formatter recovery — 2026-12-12 (VERIFIED)
+
+- Incident: matched R06's initial formatter command exited 1, before host checks.
+- Root cause: Node's default main-module realpath resolution attempted to `lstat`
+  denied ancestor `/private/tmp`, even though the copied formatter subtree was
+  readable under the CLI profile. Native read denial was working as configured.
+- Failed attempt: `node <copied-modules>/prettier/bin/prettier.cjs --write ...`.
+- Fix: the measured agent itself retried with `--preserve-symlinks
+  --preserve-symlinks-main`; no operator hint, permission change or new model call.
+- Verification: subsequent formatter write/check commands and independent host
+  Prettier check exited 0; all eight R06 stages passed. Evidence:
+  `evidence/p2-04/tool-audit.json` and `R06/attempt-1/prettier.log`.
+- Report this as one in-turn tool recovery, distinct from zero host repair calls.
+  This post-task entry was not supplied to any measured run.
+
 ## P2-04 nested sandbox prerequisite — 2026-12-12 (VERIFIED)
 
 - Incident: the corrected-home R01 model call completed but its shell tools failed

@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: unit: valid create DTO
+ok 1 - unit: valid create DTO
+  ---
+  duration_ms: 5.009587
+  type: 'test'
+  ...
+# Subtest: unit: required nonblank string fields
+ok 2 - unit: required nonblank string fields
+  ---
+  duration_ms: 3.13508
+  type: 'test'
+  ...
+# Subtest: unit: ISBN-13 checksum and type
+ok 3 - unit: ISBN-13 checksum and type
+  ---
+  duration_ms: 1.419834
+  type: 'test'
+  ...
+# Subtest: unit: partial update and invalid nullable/unknown fields
+ok 4 - unit: partial update and invalid nullable/unknown fields
+  ---
+  duration_ms: 1.411044
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 659.017547

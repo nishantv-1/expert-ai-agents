@@ -1,0 +1,313 @@
+{
+  "status": "COMPLETE matched series; all failures from earlier configurations retained separately",
+  "arms": {
+    "A": "Normal Codex",
+    "B": "Expert Backend Agent"
+  },
+  "runs": [
+    {
+      "id": "R01",
+      "pair": 1,
+      "arm": "A",
+      "started_at": "2026-12-12T13:26:25.411367+00:00",
+      "finished_at": "2026-12-12T13:28:14.144684+00:00",
+      "first_attempt_success": true,
+      "final_success": true,
+      "repair_attempts": 0,
+      "solution_commit": "d85742a2b86904c2b2cf121270341db9e178cf57",
+      "input_tokens": 128940,
+      "cached_input_tokens": 108160,
+      "uncached_input_tokens": 20780,
+      "output_tokens": 3574,
+      "model_seconds": 95.397,
+      "end_to_end_seconds": 108.738,
+      "overhead_seconds": 13.341,
+      "source_lines": 252,
+      "changed_files": 9,
+      "shell_commands": 7,
+      "failed_shell_commands": 0,
+      "in_turn_tool_recoveries": 0
+    },
+    {
+      "id": "R02",
+      "pair": 1,
+      "arm": "B",
+      "started_at": "2026-12-12T13:28:14.146397+00:00",
+      "finished_at": "2026-12-12T13:30:16.241882+00:00",
+      "first_attempt_success": true,
+      "final_success": true,
+      "repair_attempts": 0,
+      "solution_commit": "618f0a969190aa82b7f34b03ffbcd74e49d73ebd",
+      "input_tokens": 120991,
+      "cached_input_tokens": 105728,
+      "uncached_input_tokens": 15263,
+      "output_tokens": 4017,
+      "model_seconds": 105.101,
+      "end_to_end_seconds": 122.101,
+      "overhead_seconds": 17.0,
+      "source_lines": 268,
+      "changed_files": 10,
+      "shell_commands": 11,
+      "failed_shell_commands": 0,
+      "in_turn_tool_recoveries": 0
+    },
+    {
+      "id": "R03",
+      "pair": 2,
+      "arm": "B",
+      "started_at": "2026-12-12T13:30:16.243030+00:00",
+      "finished_at": "2026-12-12T13:32:07.465943+00:00",
+      "first_attempt_success": true,
+      "final_success": true,
+      "repair_attempts": 0,
+      "solution_commit": "1cb54414569759272a2a3e76feac6725768f36d0",
+      "input_tokens": 151919,
+      "cached_input_tokens": 132992,
+      "uncached_input_tokens": 18927,
+      "output_tokens": 3806,
+      "model_seconds": 101.075,
+      "end_to_end_seconds": 111.228,
+      "overhead_seconds": 10.153,
+      "source_lines": 232,
+      "changed_files": 9,
+      "shell_commands": 11,
+      "failed_shell_commands": 0,
+      "in_turn_tool_recoveries": 0
+    },
+    {
+      "id": "R04",
+      "pair": 2,
+      "arm": "A",
+      "started_at": "2026-12-12T13:32:07.467063+00:00",
+      "finished_at": "2026-12-12T13:34:07.446483+00:00",
+      "first_attempt_success": true,
+      "final_success": true,
+      "repair_attempts": 0,
+      "solution_commit": "f7597a1ae95724aafa9686142fc129168cd7e64b",
+      "input_tokens": 147084,
+      "cached_input_tokens": 126464,
+      "uncached_input_tokens": 20620,
+      "output_tokens": 4010,
+      "model_seconds": 107.363,
+      "end_to_end_seconds": 119.985,
+      "overhead_seconds": 12.622,
+      "source_lines": 258,
+      "changed_files": 10,
+      "shell_commands": 7,
+      "failed_shell_commands": 0,
+      "in_turn_tool_recoveries": 0
+    },
+    {
+      "id": "R05",
+      "pair": 3,
+      "arm": "A",
+      "started_at": "2026-12-12T13:34:07.447646+00:00",
+      "finished_at": "2026-12-12T13:36:25.387444+00:00",
+      "first_attempt_success": true,
+      "final_success": true,
+      "repair_attempts": 0,
+      "solution_commit": "3335c0261865e9d943eaffb52df4fa258b28a65e",
+      "input_tokens": 145624,
+      "cached_input_tokens": 134016,
+      "uncached_input_tokens": 11608,
+      "output_tokens": 4715,
+      "model_seconds": 124.519,
+      "end_to_end_seconds": 137.946,
+      "overhead_seconds": 13.427,
+      "source_lines": 268,
+      "changed_files": 12,
+      "shell_commands": 6,
+      "failed_shell_commands": 0,
+      "in_turn_tool_recoveries": 0
+    },
+    {
+      "id": "R06",
+      "pair": 3,
+      "arm": "B",
+      "started_at": "2026-12-12T13:36:25.388742+00:00",
+      "finished_at": "2026-12-12T13:38:36.742108+00:00",
+      "first_attempt_success": true,
+      "final_success": true,
+      "repair_attempts": 0,
+      "solution_commit": "3bbbdfed507098e25928418e7b3fd18ac3627da1",
+      "input_tokens": 175608,
+      "cached_input_tokens": 156800,
+      "uncached_input_tokens": 18808,
+      "output_tokens": 4197,
+      "model_seconds": 109.368,
+      "end_to_end_seconds": 131.359,
+      "overhead_seconds": 21.991,
+      "source_lines": 251,
+      "changed_files": 11,
+      "shell_commands": 9,
+      "failed_shell_commands": 1,
+      "in_turn_tool_recoveries": 1
+    }
+  ],
+  "pairs": [
+    {
+      "pair": 1,
+      "normal": "R01",
+      "expert": "R02",
+      "B_minus_A": {
+        "model_seconds": 9.704,
+        "end_to_end_seconds": 13.363,
+        "overhead_seconds": 3.659,
+        "input_tokens": -7949,
+        "cached_input_tokens": -2432,
+        "uncached_input_tokens": -5517,
+        "output_tokens": 443,
+        "source_lines": 16,
+        "changed_files": 1
+      },
+      "percent_B_vs_A": {
+        "model_seconds": 10.172,
+        "end_to_end_seconds": 12.289,
+        "overhead_seconds": 27.427,
+        "input_tokens": -6.165,
+        "cached_input_tokens": -2.249,
+        "uncached_input_tokens": -26.55,
+        "output_tokens": 12.395,
+        "source_lines": 6.349,
+        "changed_files": 11.111
+      }
+    },
+    {
+      "pair": 2,
+      "normal": "R04",
+      "expert": "R03",
+      "B_minus_A": {
+        "model_seconds": -6.288,
+        "end_to_end_seconds": -8.757,
+        "overhead_seconds": -2.469,
+        "input_tokens": 4835,
+        "cached_input_tokens": 6528,
+        "uncached_input_tokens": -1693,
+        "output_tokens": -204,
+        "source_lines": -26,
+        "changed_files": -1
+      },
+      "percent_B_vs_A": {
+        "model_seconds": -5.857,
+        "end_to_end_seconds": -7.298,
+        "overhead_seconds": -19.561,
+        "input_tokens": 3.287,
+        "cached_input_tokens": 5.162,
+        "uncached_input_tokens": -8.21,
+        "output_tokens": -5.087,
+        "source_lines": -10.078,
+        "changed_files": -10.0
+      }
+    },
+    {
+      "pair": 3,
+      "normal": "R05",
+      "expert": "R06",
+      "B_minus_A": {
+        "model_seconds": -15.151,
+        "end_to_end_seconds": -6.587,
+        "overhead_seconds": 8.564,
+        "input_tokens": 29984,
+        "cached_input_tokens": 22784,
+        "uncached_input_tokens": 7200,
+        "output_tokens": -518,
+        "source_lines": -17,
+        "changed_files": -1
+      },
+      "percent_B_vs_A": {
+        "model_seconds": -12.168,
+        "end_to_end_seconds": -4.775,
+        "overhead_seconds": 63.782,
+        "input_tokens": 20.59,
+        "cached_input_tokens": 17.001,
+        "uncached_input_tokens": 62.026,
+        "output_tokens": -10.986,
+        "source_lines": -6.343,
+        "changed_files": -8.333
+      }
+    }
+  ],
+  "medians": {
+    "A": {
+      "model_seconds": 107.363,
+      "end_to_end_seconds": 119.985,
+      "overhead_seconds": 13.341,
+      "input_tokens": 145624,
+      "cached_input_tokens": 126464,
+      "uncached_input_tokens": 20620,
+      "output_tokens": 4010,
+      "source_lines": 258,
+      "changed_files": 10
+    },
+    "B": {
+      "model_seconds": 105.101,
+      "end_to_end_seconds": 122.101,
+      "overhead_seconds": 17.0,
+      "input_tokens": 151919,
+      "cached_input_tokens": 132992,
+      "uncached_input_tokens": 18808,
+      "output_tokens": 4017,
+      "source_lines": 251,
+      "changed_files": 10
+    }
+  },
+  "percent_difference_between_arm_medians": {
+    "model_seconds": -2.107,
+    "end_to_end_seconds": 1.764,
+    "overhead_seconds": 27.427,
+    "input_tokens": 4.323,
+    "cached_input_tokens": 5.162,
+    "uncached_input_tokens": -8.788,
+    "output_tokens": 0.175,
+    "source_lines": -2.713,
+    "changed_files": 0.0
+  },
+  "median_paired_percent_difference": {
+    "model_seconds": -5.857,
+    "end_to_end_seconds": -4.775,
+    "overhead_seconds": 27.427,
+    "input_tokens": 3.287,
+    "cached_input_tokens": 5.162,
+    "uncached_input_tokens": -8.21,
+    "output_tokens": -5.087,
+    "source_lines": -6.343,
+    "changed_files": -8.333
+  },
+  "success": {
+    "A": {
+      "first": 3,
+      "final": 3,
+      "total": 3
+    },
+    "B": {
+      "first": 3,
+      "final": 3,
+      "total": 3
+    }
+  },
+  "repairs": {
+    "A": 0,
+    "B": 0
+  },
+  "human_solution_edits": 0,
+  "human_repair_hints": 0,
+  "score_difference_percent": 0,
+  "test_quality": "N/A; fixed independent suite, no generated test files",
+  "timing_boundary": "protocol.json; overhead=end_to_end-model; source snapshots/timestamps and evidence commit included, summary serialization excluded",
+  "earlier_failed_invocations": {
+    "count": 2,
+    "model_seconds": 20.527,
+    "end_to_end_seconds": 21.408,
+    "emitted_usage": {
+      "input_tokens": 47280,
+      "cached_input_tokens": 38528,
+      "uncached_input_tokens": 8752,
+      "output_tokens": 433
+    },
+    "unknown_usage_invocations": 1,
+    "not_mixed_with_matched_series": true
+  },
+  "tool_recovery_note": "R06 had one failed formatter invocation (Node realpath EPERM on /private/tmp), recovered autonomously with --preserve-symlinks --preserve-symlinks-main in the same initial model turn. This is separate from 0 additional model/host repair calls.",
+  "summed_run_seconds": 731.357,
+  "summed_model_seconds": 642.823
+}

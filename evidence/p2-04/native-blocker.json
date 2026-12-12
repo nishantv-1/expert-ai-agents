@@ -1,0 +1,14 @@
+{
+  "nested_sandbox_exit_code": 71,
+  "nested_sandbox_stderr": "sandbox-exec: sandbox_apply: Operation not permitted",
+  "network_and_model_calls": false,
+  "native_ip_allowlist_probe": {
+    "exit_code": 65,
+    "error": "host must be * or localhost in network address"
+  },
+  "configuration_not_adopted": "single outer guard with CLI inner sandbox disabled; exact remote-host allowlisting unsupported; no model call under this alternative",
+  "all_model_generations": 1,
+  "completed_matched_pairs": 0,
+  "scope": "Diagnostics of abandoned outer-sandbox configurations only; not the final matched-series status",
+  "resolved_by": "CLI-managed named permission profile, protocol revision 3"
+}

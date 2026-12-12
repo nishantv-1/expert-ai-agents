@@ -1,0 +1,55 @@
+[
+  {
+    "id": "R01",
+    "command_count": 7,
+    "failed_commands": [],
+    "inspection": "Observed commands limited to current source/Git status, frozen acceptance and copied formatter; no observed solution/KB/history fetch or remote reference fetch",
+    "host_repair_calls": 0,
+    "in_turn_tool_recoveries": 0
+  },
+  {
+    "id": "R02",
+    "command_count": 11,
+    "failed_commands": [],
+    "inspection": "Observed commands limited to current source/Git status, frozen acceptance and copied formatter; no observed solution/KB/history fetch or remote reference fetch",
+    "host_repair_calls": 0,
+    "in_turn_tool_recoveries": 0
+  },
+  {
+    "id": "R03",
+    "command_count": 11,
+    "failed_commands": [],
+    "inspection": "Observed commands limited to current source/Git status, frozen acceptance and copied formatter; no observed solution/KB/history fetch or remote reference fetch",
+    "host_repair_calls": 0,
+    "in_turn_tool_recoveries": 0
+  },
+  {
+    "id": "R04",
+    "command_count": 7,
+    "failed_commands": [],
+    "inspection": "Observed commands limited to current source/Git status, frozen acceptance and copied formatter; no observed solution/KB/history fetch or remote reference fetch",
+    "host_repair_calls": 0,
+    "in_turn_tool_recoveries": 0
+  },
+  {
+    "id": "R05",
+    "command_count": 6,
+    "failed_commands": [],
+    "inspection": "Observed commands limited to current source/Git status, frozen acceptance and copied formatter; no observed solution/KB/history fetch or remote reference fetch",
+    "host_repair_calls": 0,
+    "in_turn_tool_recoveries": 0
+  },
+  {
+    "id": "R06",
+    "command_count": 9,
+    "failed_commands": [
+      {
+        "command": "/bin/zsh -lc '/Users/nishant/.nvm/versions/node/v22.22.3/bin/node /private/tmp/expert-ai-agents-p2-04/.poc-state/book-deps/node_modules/prettier/bin/prettier.cjs --write apps/books/src'",
+        "exit_code": 1
+      }
+    ],
+    "inspection": "Observed commands limited to current source/Git status, frozen acceptance and copied formatter; no observed solution/KB/history fetch or remote reference fetch",
+    "host_repair_calls": 0,
+    "in_turn_tool_recoveries": 1
+  }
+]

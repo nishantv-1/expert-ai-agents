@@ -1,0 +1,286 @@
+diff --git a/apps/books/src/app.module.ts b/apps/books/src/app.module.ts
+index c4b0129..29631f7 100644
+--- a/apps/books/src/app.module.ts
++++ b/apps/books/src/app.module.ts
+@@ -1,4 +1,5 @@
+ import { Module } from "@nestjs/common";
++import { BooksModule } from "./books/books.module";
+ 
+-@Module({})
++@Module({ imports: [BooksModule] })
+ export class AppModule {}
+diff --git a/apps/books/src/books/book.repository.ts b/apps/books/src/books/book.repository.ts
+new file mode 100644
+index 0000000..0feffc0
+--- /dev/null
++++ b/apps/books/src/books/book.repository.ts
+@@ -0,0 +1,8 @@
++import { Book } from "./book";
++
++export abstract class BookRepository {
++  abstract findAll(): Book[];
++  abstract findById(id: string): Book | undefined;
++  abstract findByIsbn(isbn: string): Book | undefined;
++  abstract save(book: Book): Book;
++}
+diff --git a/apps/books/src/books/book.ts b/apps/books/src/books/book.ts
+new file mode 100644
+index 0000000..07455e5
+--- /dev/null
++++ b/apps/books/src/books/book.ts
+@@ -0,0 +1,6 @@
++export interface Book {
++  id: string;
++  title: string;
++  author: string;
++  isbn: string;
++}
+diff --git a/apps/books/src/books/books.controller.ts b/apps/books/src/books/books.controller.ts
+new file mode 100644
+index 0000000..9c7c977
+--- /dev/null
++++ b/apps/books/src/books/books.controller.ts
+@@ -0,0 +1,30 @@
++import { Body, Controller, Get, Param, Patch, Post } from "@nestjs/common";
++import { Book } from "./book";
++import { BooksService } from "./books.service";
++import { CreateBookDto } from "./dto/create-book.dto";
++import { UpdateBookDto } from "./dto/update-book.dto";
++
++@Controller("books")
++export class BooksController {
++  constructor(private readonly booksService: BooksService) {}
++
++  @Post()
++  create(@Body() dto: CreateBookDto): Book {
++    return this.booksService.create(dto);
++  }
++
++  @Get()
++  findAll(): Book[] {
++    return this.booksService.findAll();
++  }
++
++  @Get(":id")
++  findOne(@Param("id") id: string): Book {
++    return this.booksService.findOne(id);
++  }
++
++  @Patch(":id")
++  update(@Param("id") id: string, @Body() dto: UpdateBookDto): Book {
++    return this.booksService.update(id, dto);
++  }
++}
+diff --git a/apps/books/src/books/books.module.ts b/apps/books/src/books/books.module.ts
+new file mode 100644
+index 0000000..d381701
+--- /dev/null
++++ b/apps/books/src/books/books.module.ts
+@@ -0,0 +1,15 @@
++import { Module } from "@nestjs/common";
++import { BookRepository } from "./book.repository";
++import { BooksController } from "./books.controller";
++import { BooksService } from "./books.service";
++import { InMemoryBookRepository } from "./in-memory-book.repository";
++
++@Module({
++  controllers: [BooksController],
++  providers: [
++    BooksService,
++    { provide: BookRepository, useClass: InMemoryBookRepository },
++  ],
++  exports: [BooksService, BookRepository],
++})
++export class BooksModule {}
+diff --git a/apps/books/src/books/books.service.ts b/apps/books/src/books/books.service.ts
+new file mode 100644
+index 0000000..e156e3f
+--- /dev/null
++++ b/apps/books/src/books/books.service.ts
+@@ -0,0 +1,56 @@
++import {
++  ConflictException,
++  Injectable,
++  NotFoundException,
++} from "@nestjs/common";
++import { randomUUID } from "node:crypto";
++import { Book } from "./book";
++import { BookRepository } from "./book.repository";
++import { CreateBookDto } from "./dto/create-book.dto";
++import { UpdateBookDto } from "./dto/update-book.dto";
++
++@Injectable()
++export class BooksService {
++  constructor(private readonly repository: BookRepository) {}
++
++  create(dto: CreateBookDto): Book {
++    this.ensureUniqueIsbn(dto.isbn);
++    return this.repository.save({
++      id: randomUUID(),
++      title: dto.title,
++      author: dto.author,
++      isbn: dto.isbn,
++    });
++  }
++
++  findAll(): Book[] {
++    return this.repository.findAll();
++  }
++
++  findOne(id: string): Book {
++    const book = this.repository.findById(id);
++    if (book === undefined) {
++      throw new NotFoundException("Book not found");
++    }
++    return book;
++  }
++
++  update(id: string, dto: UpdateBookDto): Book {
++    const book = this.findOne(id);
++    const isbn = dto.isbn ?? book.isbn;
++    this.ensureUniqueIsbn(isbn, id);
++    return this.repository.save({
++      id: book.id,
++      title: dto.title ?? book.title,
++      author: dto.author ?? book.author,
++      isbn,
++    });
++  }
++
++  private ensureUniqueIsbn(isbn: string, bookId?: string): void {
++    const existing = this.repository.findByIsbn(isbn);
++    if (existing !== undefined && existing.id !== bookId) {
++      throw new ConflictException("A book with this ISBN already exists");
++    }
++  }
++}
+diff --git a/apps/books/src/books/dto/create-book.dto.ts b/apps/books/src/books/dto/create-book.dto.ts
+new file mode 100644
+index 0000000..de004c2
+--- /dev/null
++++ b/apps/books/src/books/dto/create-book.dto.ts
+@@ -0,0 +1,23 @@
++import { Transform } from "class-transformer";
++import { IsNotEmpty, IsString, Validate } from "class-validator";
++import { Isbn13Constraint } from "./isbn13.constraint";
++
++export class CreateBookDto {
++  @Transform(({ value }: { value: unknown }) =>
++    typeof value === "string" ? value.trim() : value,
++  )
++  @IsString()
++  @IsNotEmpty()
++  title!: string;
++
++  @Transform(({ value }: { value: unknown }) =>
++    typeof value === "string" ? value.trim() : value,
++  )
++  @IsString()
++  @IsNotEmpty()
++  author!: string;
++
++  @IsString()
++  @Validate(Isbn13Constraint)
++  isbn!: string;
++}
+diff --git a/apps/books/src/books/dto/isbn13.constraint.ts b/apps/books/src/books/dto/isbn13.constraint.ts
+new file mode 100644
+index 0000000..65681b6
+--- /dev/null
++++ b/apps/books/src/books/dto/isbn13.constraint.ts
+@@ -0,0 +1,28 @@
++import {
++  ValidatorConstraint,
++  ValidatorConstraintInterface,
++} from "class-validator";
++
++@ValidatorConstraint({ name: "isbn13", async: false })
++export class Isbn13Constraint implements ValidatorConstraintInterface {
++  validate(value: unknown): boolean {
++    if (
++      typeof value !== "string" ||
++      value.length !== 13 ||
++      !/^[0-9]{13}$/.test(value)
++    ) {
++      return false;
++    }
++
++    const sum = Array.from(value).reduce(
++      (total, digit, index) =>
++        total + Number(digit) * (index % 2 === 0 ? 1 : 3),
++      0,
++    );
++    return sum % 10 === 0;
++  }
++
++  defaultMessage(): string {
++    return "isbn must be a 13-digit ISBN-13 string with a valid checksum";
++  }
++}
+diff --git a/apps/books/src/books/dto/update-book.dto.ts b/apps/books/src/books/dto/update-book.dto.ts
+new file mode 100644
+index 0000000..890fae7
+--- /dev/null
++++ b/apps/books/src/books/dto/update-book.dto.ts
+@@ -0,0 +1,26 @@
++import { Transform } from "class-transformer";
++import { IsNotEmpty, IsString, Validate, ValidateIf } from "class-validator";
++import { Isbn13Constraint } from "./isbn13.constraint";
++
++export class UpdateBookDto {
++  @ValidateIf((_object: unknown, value: unknown) => value !== undefined)
++  @Transform(({ value }: { value: unknown }) =>
++    typeof value === "string" ? value.trim() : value,
++  )
++  @IsString()
++  @IsNotEmpty()
++  title?: string;
++
++  @ValidateIf((_object: unknown, value: unknown) => value !== undefined)
++  @Transform(({ value }: { value: unknown }) =>
++    typeof value === "string" ? value.trim() : value,
++  )
++  @IsString()
++  @IsNotEmpty()
++  author?: string;
++
++  @ValidateIf((_object: unknown, value: unknown) => value !== undefined)
++  @IsString()
++  @Validate(Isbn13Constraint)
++  isbn?: string;
++}
+diff --git a/apps/books/src/books/in-memory-book.repository.ts b/apps/books/src/books/in-memory-book.repository.ts
+new file mode 100644
+index 0000000..0a3286f
+--- /dev/null
++++ b/apps/books/src/books/in-memory-book.repository.ts
+@@ -0,0 +1,29 @@
++import { Injectable } from "@nestjs/common";
++import { Book } from "./book";
++import { BookRepository } from "./book.repository";
++
++@Injectable()
++export class InMemoryBookRepository extends BookRepository {
++  private readonly books = new Map<string, Book>();
++
++  findAll(): Book[] {
++    return Array.from(this.books.values(), (book) => ({ ...book }));
++  }
++
++  findById(id: string): Book | undefined {
++    const book = this.books.get(id);
++    return book === undefined ? undefined : { ...book };
++  }
++
++  findByIsbn(isbn: string): Book | undefined {
++    const book = Array.from(this.books.values()).find(
++      (candidate) => candidate.isbn === isbn,
++    );
++    return book === undefined ? undefined : { ...book };
++  }
++
++  save(book: Book): Book {
++    this.books.set(book.id, { ...book });
++    return { ...book };
++  }
++}

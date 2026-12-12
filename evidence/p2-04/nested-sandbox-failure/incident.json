@@ -1,0 +1,8 @@
+{
+  "state": "BLOCKED",
+  "cause": "macOS sandbox-exec sandbox_apply Operation not permitted inside existing native sandbox",
+  "model_completed": true,
+  "source_unchanged": true,
+  "checks": "NOT RUN: tool execution unavailable",
+  "policy": "retain consumed usage and failed invocation; abandon entire configuration; no sample is silently replaced. Corrected configuration requires a fresh complete matched series."
+}

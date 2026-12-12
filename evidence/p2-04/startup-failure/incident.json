@@ -1,0 +1,7 @@
+{
+  "status": "VERIFIED startup correction before completed model generation",
+  "cause": "native sandbox denied ancestor metadata required by realpath(CODEX_HOME)",
+  "retained": "entire aborted first series, no solution changes or usage events",
+  "diagnostic": "network-denied invocation exits 1 before fix; after allowing only ancestor metadata reaches network transport; no model responses possible during diagnostic",
+  "policy": "restart full three-pair series from fresh repos/homes under shared corrected guard; do not selectively rerun any generated solution"
+}

@@ -1,0 +1,320 @@
+diff --git a/apps/books/src/app.module.ts b/apps/books/src/app.module.ts
+index c4b0129..29631f7 100644
+--- a/apps/books/src/app.module.ts
++++ b/apps/books/src/app.module.ts
+@@ -1,4 +1,5 @@
+ import { Module } from "@nestjs/common";
++import { BooksModule } from "./books/books.module";
+ 
+-@Module({})
++@Module({ imports: [BooksModule] })
+ export class AppModule {}
+diff --git a/apps/books/src/body-object.pipe.ts b/apps/books/src/body-object.pipe.ts
+new file mode 100644
+index 0000000..5ccb085
+--- /dev/null
++++ b/apps/books/src/body-object.pipe.ts
+@@ -0,0 +1,17 @@
++import {
++  ArgumentMetadata,
++  BadRequestException,
++  PipeTransform,
++} from "@nestjs/common";
++
++export class BodyObjectPipe implements PipeTransform<unknown, unknown> {
++  transform(value: unknown, metadata: ArgumentMetadata): unknown {
++    if (
++      metadata.type === "body" &&
++      (value === null || typeof value !== "object" || Array.isArray(value))
++    ) {
++      throw new BadRequestException("Request body must be a JSON object");
++    }
++    return value;
++  }
++}
+diff --git a/apps/books/src/books/book.repository.ts b/apps/books/src/books/book.repository.ts
+new file mode 100644
+index 0000000..0feffc0
+--- /dev/null
++++ b/apps/books/src/books/book.repository.ts
+@@ -0,0 +1,8 @@
++import { Book } from "./book";
++
++export abstract class BookRepository {
++  abstract findAll(): Book[];
++  abstract findById(id: string): Book | undefined;
++  abstract findByIsbn(isbn: string): Book | undefined;
++  abstract save(book: Book): Book;
++}
+diff --git a/apps/books/src/books/book.ts b/apps/books/src/books/book.ts
+new file mode 100644
+index 0000000..3ccfd8f
+--- /dev/null
++++ b/apps/books/src/books/book.ts
+@@ -0,0 +1,6 @@
++export interface Book {
++  readonly id: string;
++  readonly title: string;
++  readonly author: string;
++  readonly isbn: string;
++}
+diff --git a/apps/books/src/books/books.controller.ts b/apps/books/src/books/books.controller.ts
+new file mode 100644
+index 0000000..7597958
+--- /dev/null
++++ b/apps/books/src/books/books.controller.ts
+@@ -0,0 +1,30 @@
++import { Body, Controller, Get, Param, Patch, Post } from "@nestjs/common";
++import { Book } from "./book";
++import { BooksService } from "./books.service";
++import { CreateBookDto } from "./dto/create-book.dto";
++import { UpdateBookDto } from "./dto/update-book.dto";
++
++@Controller("books")
++export class BooksController {
++  constructor(private readonly booksService: BooksService) {}
++
++  @Post()
++  create(@Body() input: CreateBookDto): Book {
++    return this.booksService.create(input);
++  }
++
++  @Get()
++  findAll(): Book[] {
++    return this.booksService.findAll();
++  }
++
++  @Get(":id")
++  findOne(@Param("id") id: string): Book {
++    return this.booksService.findOne(id);
++  }
++
++  @Patch(":id")
++  update(@Param("id") id: string, @Body() input: UpdateBookDto): Book {
++    return this.booksService.update(id, input);
++  }
++}
+diff --git a/apps/books/src/books/books.module.ts b/apps/books/src/books/books.module.ts
+new file mode 100644
+index 0000000..88c909d
+--- /dev/null
++++ b/apps/books/src/books/books.module.ts
+@@ -0,0 +1,16 @@
++import { Module } from "@nestjs/common";
++import { BookRepository } from "./book.repository";
++import { BooksController } from "./books.controller";
++import { BooksService } from "./books.service";
++import { InMemoryBookRepository } from "./in-memory-book.repository";
++
++@Module({
++  controllers: [BooksController],
++  providers: [
++    BooksService,
++    InMemoryBookRepository,
++    { provide: BookRepository, useExisting: InMemoryBookRepository },
++  ],
++  exports: [BooksService, BookRepository],
++})
++export class BooksModule {}
+diff --git a/apps/books/src/books/books.service.ts b/apps/books/src/books/books.service.ts
+new file mode 100644
+index 0000000..4e9b37f
+--- /dev/null
++++ b/apps/books/src/books/books.service.ts
+@@ -0,0 +1,56 @@
++import {
++  ConflictException,
++  Injectable,
++  NotFoundException,
++} from "@nestjs/common";
++import { randomUUID } from "node:crypto";
++import { Book } from "./book";
++import { BookRepository } from "./book.repository";
++import { CreateBookDto } from "./dto/create-book.dto";
++import { UpdateBookDto } from "./dto/update-book.dto";
++
++@Injectable()
++export class BooksService {
++  constructor(private readonly repository: BookRepository) {}
++
++  create(input: CreateBookDto): Book {
++    this.ensureUniqueIsbn(input.isbn);
++    return this.repository.save({
++      id: randomUUID(),
++      title: input.title,
++      author: input.author,
++      isbn: input.isbn,
++    });
++  }
++
++  findAll(): Book[] {
++    return this.repository.findAll();
++  }
++
++  findOne(id: string): Book {
++    const book = this.repository.findById(id);
++    if (!book) {
++      throw new NotFoundException("Book not found");
++    }
++    return book;
++  }
++
++  update(id: string, input: UpdateBookDto): Book {
++    const book = this.findOne(id);
++    const isbn = input.isbn ?? book.isbn;
++    this.ensureUniqueIsbn(isbn, id);
++    return this.repository.save({
++      id: book.id,
++      title: input.title ?? book.title,
++      author: input.author ?? book.author,
++      isbn,
++    });
++  }
++
++  private ensureUniqueIsbn(isbn: string, ownId?: string): void {
++    const existing = this.repository.findByIsbn(isbn);
++    if (existing && existing.id !== ownId) {
++      throw new ConflictException("A book with this ISBN already exists");
++    }
++  }
++}
+diff --git a/apps/books/src/books/dto/book-validation.ts b/apps/books/src/books/dto/book-validation.ts
+new file mode 100644
+index 0000000..52f907a
+--- /dev/null
++++ b/apps/books/src/books/dto/book-validation.ts
+@@ -0,0 +1,30 @@
++import { Transform } from "class-transformer";
++import { ValidateBy } from "class-validator";
++
++export function Trim(): PropertyDecorator {
++  return Transform(({ value }: { value: unknown }): unknown =>
++    typeof value === "string" ? value.trim() : value,
++  );
++}
++
++export function IsIsbn13(): PropertyDecorator {
++  return ValidateBy({
++    name: "isIsbn13",
++    validator: {
++      validate(value: unknown): boolean {
++        if (typeof value !== "string" || !/^[0-9]{13}$/.test(value)) {
++          return false;
++        }
++
++        const sum = [...value].reduce(
++          (total, digit, index) =>
++            total + Number(digit) * (index % 2 === 0 ? 1 : 3),
++          0,
++        );
++        return sum % 10 === 0;
++      },
++      defaultMessage: () =>
++        "isbn must be a 13-digit ISBN with a valid checksum",
++    },
++  });
++}
+diff --git a/apps/books/src/books/dto/create-book.dto.ts b/apps/books/src/books/dto/create-book.dto.ts
+new file mode 100644
+index 0000000..1f1bf4e
+--- /dev/null
++++ b/apps/books/src/books/dto/create-book.dto.ts
+@@ -0,0 +1,17 @@
++import { IsString, Matches } from "class-validator";
++import { IsIsbn13, Trim } from "./book-validation";
++
++export class CreateBookDto {
++  @Trim()
++  @IsString()
++  @Matches(/\S/, { message: "title must not be blank" })
++  title!: string;
++
++  @Trim()
++  @IsString()
++  @Matches(/\S/, { message: "author must not be blank" })
++  author!: string;
++
++  @IsIsbn13()
++  isbn!: string;
++}
+diff --git a/apps/books/src/books/dto/update-book.dto.ts b/apps/books/src/books/dto/update-book.dto.ts
+new file mode 100644
+index 0000000..f28e245
+--- /dev/null
++++ b/apps/books/src/books/dto/update-book.dto.ts
+@@ -0,0 +1,20 @@
++import { IsString, Matches, ValidateIf } from "class-validator";
++import { IsIsbn13, Trim } from "./book-validation";
++
++export class UpdateBookDto {
++  @ValidateIf((_object: unknown, value: unknown) => value !== undefined)
++  @Trim()
++  @IsString()
++  @Matches(/\S/, { message: "title must not be blank" })
++  title?: string;
++
++  @ValidateIf((_object: unknown, value: unknown) => value !== undefined)
++  @Trim()
++  @IsString()
++  @Matches(/\S/, { message: "author must not be blank" })
++  author?: string;
++
++  @ValidateIf((_object: unknown, value: unknown) => value !== undefined)
++  @IsIsbn13()
++  isbn?: string;
++}
+diff --git a/apps/books/src/books/in-memory-book.repository.ts b/apps/books/src/books/in-memory-book.repository.ts
+new file mode 100644
+index 0000000..3327733
+--- /dev/null
++++ b/apps/books/src/books/in-memory-book.repository.ts
+@@ -0,0 +1,29 @@
++import { Injectable } from "@nestjs/common";
++import { Book } from "./book";
++import { BookRepository } from "./book.repository";
++
++@Injectable()
++export class InMemoryBookRepository extends BookRepository {
++  private readonly books = new Map<string, Book>();
++
++  findAll(): Book[] {
++    return Array.from(this.books.values(), (book) => ({ ...book }));
++  }
++
++  findById(id: string): Book | undefined {
++    const book = this.books.get(id);
++    return book ? { ...book } : undefined;
++  }
++
++  findByIsbn(isbn: string): Book | undefined {
++    const book = Array.from(this.books.values()).find(
++      (candidate) => candidate.isbn === isbn,
++    );
++    return book ? { ...book } : undefined;
++  }
++
++  save(book: Book): Book {
++    this.books.set(book.id, { ...book });
++    return { ...book };
++  }
++}
+diff --git a/apps/books/src/main.ts b/apps/books/src/main.ts
+index ccbf858..e858895 100644
+--- a/apps/books/src/main.ts
++++ b/apps/books/src/main.ts
+@@ -6,6 +6,7 @@ import {
+   NestFastifyApplication,
+ } from "@nestjs/platform-fastify";
+ import { AppModule } from "./app.module";
++import { BodyObjectPipe } from "./body-object.pipe";
+ 
+ export async function createApplication(): Promise<NestFastifyApplication> {
+   const app = await NestFactory.create<NestFastifyApplication>(
+@@ -14,6 +15,7 @@ export async function createApplication(): Promise<NestFastifyApplication> {
+     { logger: false },
+   );
+   app.useGlobalPipes(
++    new BodyObjectPipe(),
+     new ValidationPipe({
+       transform: true,
+       whitelist: true,
