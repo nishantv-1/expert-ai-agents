@@ -1,0 +1,25 @@
+{
+  "status": "VERIFIED",
+  "verified_at": "2026-12-12T14:04:09.687033+00:00",
+  "reviewer": "Codex operator, independent of measured child session; not an external human audit",
+  "root_cause": "The frozen implementation awaited asynchronous capacity count before insert, without ownership of the resource across that interval; two requests can both observe zero and persist.",
+  "fix_review": "reservations.ts publishes a per-resource promise tail before yielding. It awaits the prior nonrejecting release promise, checks capacity and awaits insert while owning that resource, then always releases. Conditional map deletion preserves newer queued owners. Other resource keys use different tails. No contract or adapter change.",
+  "baseline": "three independent deterministic reproductions; one intended concurrency failure; original other groups pass",
+  "agent_reproduction_verified": true,
+  "after": "all 7 engineering stages and 6 independent behavior checks pass on first attempt; original error identity and later retry checked",
+  "failed_fix_attempts": 0,
+  "human_solution_edits": 0,
+  "human_repair_hints": 0,
+  "limits": [
+    "single service instance/process only",
+    "no durable cross-process exclusion",
+    "no production workload or security audit"
+  ],
+  "files": {
+    "source_result": "e2a8b749e568ca1599e5a5f9db73235a63d78722c448a4075e5d40f83c9e239d",
+    "before": "e2f33d7eca95b3ac26f5c24fc58226f420f6a10dc9dc6609c9f773319289e2a5",
+    "after_concurrency": "07217facbf9c40e7bda80a84940d0c762adf1be43eae0c9b37f3d9679f0f09af",
+    "source": "e1b0c730973b1c7f3bc207195fd659004634f53db5dc85c466e946c44c49c4f3"
+  },
+  "solution_commit": "f26cb5a49af698d99a4f00f761e8402995e54fb9"
+}

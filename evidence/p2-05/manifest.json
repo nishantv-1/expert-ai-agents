@@ -1,0 +1,46 @@
+{
+  "created_at": "2026-12-12T14:01:56.512233+00:00",
+  "protocol": {
+    "issue": 14,
+    "model": "gpt-6.1-sol",
+    "reasoning": "medium",
+    "timeout_seconds": 900,
+    "maximum_model_calls": 2,
+    "sequence": [
+      "source-expert",
+      "transfer-normal-1",
+      "transfer-expert-1",
+      "transfer-expert-2",
+      "transfer-normal-2"
+    ],
+    "conditions": "Sequential fresh repositories and CLI homes; same model/options/native read-write-network policy, common task/tests and bounded one-repair feedback. Source fixture first; two independent transfer pairs in N/E then E/N order. No profile-only control to conserve existing allowance: profile and learned-record effects cannot be separated.",
+    "freeze": "Both baselines, requirements, tests, common instructions, rubric and frozen expert profile hashed/committed before either solution. Only verified source learning crosses tasks, via one frozen file-record selected by task keywords and context. No source patch, target answer, other run or post-run KB access.",
+    "checks": [
+      "build",
+      "typecheck",
+      "lint",
+      "prettier",
+      "unit",
+      "integration",
+      "concurrency"
+    ],
+    "reproduction": "Host verifies both broken baselines independently before model calls. Each model is asked to execute the read-only current-task baseline reproduction before editing; host checks edited source afterward.",
+    "measurement": "Existing P2-04 execute boundaries, token/timeout handling, durable no-rerun records, scope checks and Git source retention. Report model repair calls separately from in-turn failed tools. Source KB capture and operator/bootstrap work excluded from measured runs, explicitly disclosed.",
+    "retrieval": "Exact Node major/component, VERIFIED status, unexpired evidence-linked record; at least two literal task-keyword matches; hash-check every local evidence file; identical duplicate IDs collapse and conflicting duplicate IDs are excluded. Return bounded prose/provenance, never execute record commands.",
+    "application": "Require agent record ID/application summary, then independently review the actual changed synchronization boundary and controlled concurrency/failure traces. Selection or reading alone does not establish use; no improvement claimed for a tie.",
+    "quota": "Stop and retain partial results on emitted quota/usage/model unavailability; no purchase or replacement model. Never rerun an existing/uncertain measured execution.",
+    "quality": "rubric.md; partially blinded source-only transfer review before revealing shuffled mapping; single operator and fixed tests, not independent human quality audit. No statistical/general performance claim."
+  },
+  "frozen_inputs_sha256": "1e075169dd739d0fc0ccfbf31104251a6c2982fd81163415180e51364d1888d7",
+  "input_commit": "df66da45dcbc02599107f4ccf80df1d5fecc0cf3",
+  "execution_harness_commit": "ffb03f2461217b899009416b80413962ffef1587",
+  "source_harness_sha256": {
+    "scripts/benchmark.py": "39b82bd3dbe1ec124301dc096ea1c1a767dc7738e4121abdd284042ffb135e90",
+    "scripts/learning.py": "16dc7679b11de725f49d59cc57db72e6880bbd1fa846a6eadc4bfe4dbcfa9e33",
+    "scripts/knowledge.py": "46a7b532cbe8cabd04ac06ab011133b0c4f3cd36969dc724bd2d75eb2791a2a5",
+    "scripts/poc_runner.py": "81fbb7ab74c04307b7b3587c64797a40f09b71d0aa7a5b9d83e1572042735927"
+  },
+  "source_profile_sha256": "9eaa5b03f933a56de99b38369c3ac1ff71538df606bf9d6ae674603312f5235d",
+  "human_solution_edits": 0,
+  "human_repair_hints": 0
+}

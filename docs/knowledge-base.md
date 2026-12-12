@@ -1,3 +1,19 @@
+## KB-ASYNC-001 — verified async ownership learning (2026-12-12)
+
+Canonical reusable record: [learning-records.json](learning-records.json), ID
+`KB-ASYNC-001`. A controlled Expert execution resolved the capacity reservation
+race, independently verified by the operator against its actual diff and frozen
+concurrency/failure tests. Source context, symptoms, cause, resolution, unsuccessful
+attempts, versions, prevention and hashed evidence are in that record. The source
+fixture remains frozen and broken; its generated fix is preserved as evidence.
+
+The bounded principle is per-key ownership across an asynchronous observation and
+mutation interval, with failure-safe cleanup and independent progress for other
+keys. It is not model-weight training or a distributed exactly-once guarantee.
+Only verified, applicable, unexpired evidence-linked records are selected. The
+source solution itself is denied to transfer runs. This record is frozen before
+transfer; target outcomes will be recorded separately to avoid changing inputs.
+
 ## P2-05 restricted Node test discovery — 2026-12-12 (VERIFIED)
 
 - Incident: the agent-facing `node --test <absolute-test-file>` reproduction exited

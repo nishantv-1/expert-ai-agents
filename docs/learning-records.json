@@ -1,1 +1,48 @@
-[]
+[
+  {
+    "id": "KB-ASYNC-001",
+    "status": "VERIFIED",
+    "component": "backend",
+    "node_major": 22,
+    "verified_on": "2026-12-12",
+    "expires_on": "2027-06-12",
+    "keywords": [
+      "async",
+      "await",
+      "concurrent",
+      "duplicate",
+      "promise",
+      "race",
+      "ownership"
+    ],
+    "context": "A single-process capacity reservation service with asynchronous store count/insert and independent resource keys.",
+    "symptoms": "Overlapping capacity-one requests both persisted; controlled pending-insert reproduction had two winners.",
+    "cause": "The capacity observation was separated from the write by asynchronous yields with no per-key ownership covering the interval.",
+    "failed_approaches": "No failed solution attempt. Original baseline reproduced the race; first measured source fix passed. No manual source edits.",
+    "principle": "In a single JavaScript service instance, a check followed by asynchronous work is not atomic. Establish ownership for the logical key synchronously before the entrypoint yields; cover the complete observation-and-mutation interval. Release on both success and rejection, and avoid cleanup deleting a newer owner. Different keys should remain independent.",
+    "resolution": "A small per-resource promise queue protected count and awaited insert, propagated original errors, and released in finally with identity-checked cleanup.",
+    "constraints": [
+      "Verified on Node 22.22.3 / TypeScript 5.9.3 in one service instance with in-memory coordination.",
+      "Does not establish distributed or durable exactly-once behavior; external writes need their own atomicity guarantees.",
+      "The source contract rejects capacity losers; adapt waiter/result semantics to the next contract rather than copying a source patch."
+    ],
+    "prevention": [
+      "Use deterministic deferred-operation tests for overlapping same-key calls, independent-key progress and cleanup/retry after failures.",
+      "Review ownership publication, the entire protected async interval, and cleanup identity; do not rely on JavaScript being single-threaded."
+    ],
+    "evidence": [
+      {
+        "path": "evidence/p2-05/source-verification.json",
+        "sha256": "a1a6c168d25e689482c5ebb772704eb9ade487bf82d66d65c0b6cf2903b22017"
+      },
+      {
+        "path": "evidence/p2-05/source-expert/result.json",
+        "sha256": "e2a8b749e568ca1599e5a5f9db73235a63d78722c448a4075e5d40f83c9e239d"
+      },
+      {
+        "path": "evidence/p2-05/source-expert/attempt-1/concurrency.log",
+        "sha256": "07217facbf9c40e7bda80a84940d0c762adf1be43eae0c9b37f3d9679f0f09af"
+      }
+    ]
+  }
+]

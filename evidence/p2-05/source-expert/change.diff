@@ -1,0 +1,38 @@
+diff --git a/apps/books/src/reservations.ts b/apps/books/src/reservations.ts
+index ec31621..49871e1 100644
+--- a/apps/books/src/reservations.ts
++++ b/apps/books/src/reservations.ts
+@@ -12,12 +12,30 @@ export interface ReservationStore {
+ export class CapacityExceeded extends Error {}
+ 
+ export class ReservationService {
++  private readonly pending = new Map<string, Promise<void>>();
++
+   constructor(private readonly store: ReservationStore) {}
+ 
+   async reserve(resource: string, customer: string): Promise<Reservation> {
+-    if ((await this.store.count(resource)) >= 1) {
+-      throw new CapacityExceeded("Resource already reserved");
++    const previous = this.pending.get(resource);
++    let release!: () => void;
++    const current = new Promise<void>((resolve) => {
++      release = resolve;
++    });
++    // Queue before yielding so overlapping calls share the same resource lock.
++    this.pending.set(resource, current);
++
++    try {
++      await previous;
++      if ((await this.store.count(resource)) >= 1) {
++        throw new CapacityExceeded("Resource already reserved");
++      }
++      return await this.store.insert(resource, customer);
++    } finally {
++      release();
++      if (this.pending.get(resource) === current) {
++        this.pending.delete(resource);
++      }
+     }
+-    return this.store.insert(resource, customer);
+   }
+ }

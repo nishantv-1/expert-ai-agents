@@ -1,0 +1,62 @@
+TAP version 13
+# Subtest: unit: returns the adapter record
+ok 1 - unit: returns the adapter record
+  ---
+  duration_ms: 2.88429
+  type: 'test'
+  ...
+# Subtest: unit: respects existing capacity
+ok 2 - unit: respects existing capacity
+  ---
+  duration_ms: 1.389455
+  type: 'test'
+  ...
+# Subtest: integration: count rejection propagates and retry progresses
+ok 3 - integration: count rejection propagates and retry progresses
+  ---
+  duration_ms: 0.692622
+  type: 'test'
+  ...
+# Subtest: integration: insert rejection does not poison later attempts
+ok 4 - integration: insert rejection does not poison later attempts
+  ---
+  duration_ms: 0.955652
+  type: 'test'
+  ...
+# Subtest: concurrency: last capacity cannot be claimed twice
+not ok 5 - concurrency: last capacity cannot be claimed twice
+  ---
+  duration_ms: 14.373842
+  type: 'test'
+  location: '/private/tmp/expert-ai-agents-p2-05/acceptance/learning/source/checks.cjs:38:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    exactly one capacity winner
+    
+    2 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/private/tmp/expert-ai-agents-p2-05/acceptance/learning/source/checks.cjs:44:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: concurrency: independent resources progress while one is blocked
+ok 6 - concurrency: independent resources progress while one is blocked
+  ---
+  duration_ms: 5.338742
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 5
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35.886418

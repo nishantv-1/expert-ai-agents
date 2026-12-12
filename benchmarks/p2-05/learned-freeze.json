@@ -1,0 +1,10 @@
+{
+  "frozen_at": "2026-12-12T14:04:09.691232+00:00",
+  "catalog_sha256": "ee5e5424d68439b29407937a42b46f3c1670213eb1cc23ad810fbb46f30aefbc",
+  "source_verification_sha256": "a1a6c168d25e689482c5ebb772704eb9ade487bf82d66d65c0b6cf2903b22017",
+  "selected_ids": [
+    "KB-ASYNC-001"
+  ],
+  "record_sha256": "20c6c5d41d54c9dae6dff2d9bb28b3ec251957fd97069b35d6747d9cf0b42dda",
+  "source_solution_not_transferred": true
+}

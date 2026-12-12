@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: concurrency: last capacity cannot be claimed twice
+ok 1 - concurrency: last capacity cannot be claimed twice
+  ---
+  duration_ms: 9.949422
+  type: 'test'
+  ...
+# Subtest: concurrency: independent resources progress while one is blocked
+ok 2 - concurrency: independent resources progress while one is blocked
+  ---
+  duration_ms: 2.247364
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 157.695313
