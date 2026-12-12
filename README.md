@@ -174,7 +174,7 @@ on main. Default mode and the legacy payload/label are unchanged. Development
 mode polls only `p2-02-authorized`, never legacy issues. Issue #9 is implementation
 tracking and must not be labelled as an executable task.
 
-The local allowlist currently permits only this repository's `backend-fixture`
+The P2-02 payload below permits only this repository's `backend-fixture`
 and the normalization task below. Configure existing absolute tool paths in ignored
 `.poc-state/backend-tools.json`; missing tools/base/fixture fail DoR as BLOCKED.
 No package installation, other repository scripts, or issue-supplied commands run:
@@ -241,3 +241,34 @@ backend expertise, hostile-code isolation, P2-03 development or production safet
 Focused tests: `python3 -m unittest discover -s tests -p 'test_backend_tasks.py' -v`.
 Native fixture tests require the local tool configuration and macOS; absent tools
 skip those test cases, but block real execution rather than simulating success.
+
+P2-03 adds the separately frozen `nest-books` assignment using the same owner
+authorization, `p2-02-authorized` label and `--development` worker. Tracking issue
+#11 must not receive an execution label. The exact authorized task payload is
+preserved in `benchmarks/p2-03/inputs.json` and the separate executable issue.
+It pins the original clean starter, requirements, tests, profile/context and model
+metadata; those inputs are not updated with solution code or post-task KB learning.
+
+Use a separate worktree and ignored `.poc-state/book-tools.json` with exactly
+`base_commit`, an existing absolute `node` executable and `modules` pointing to
+the retained copied packages under that worktree's `.poc-state/`. No installation
+is performed. The frozen environment manifest records versions and an aggregate
+dependency fingerprint. Missing packages or altered frozen/model inputs block DoR.
+
+Worker command: `python3 scripts/poc_runner.py --development --interval 2 --timeout 900`.
+Only `apps/books/src/**/*.ts` is agent-writable; trusted tests/config are outside
+the writable clone. Actual compilation writes only to host-controlled build
+artifacts. Independent commands then run strict typecheck, ESLint, Prettier,
+4 DTO unit tests, 3 integration tests, 10 HTTP API tests and 1 structural SOLID
+check. Structural evidence is supplemented by an independent code review, not
+claimed as a formal proof of SOLID.
+
+The frozen protocol permits at most three model calls within one claim, with
+actual failed-check diagnostics for repairs. It never retries a terminal or
+interrupted task. Per-attempt JSONL, actual token usage when available, model and
+total durations, checks, diffs and input hashes remain under isolated `.poc-state/`.
+Raw model/tool output is not published. Only a fully verified solution is committed
+and pushed to the fixed `feature/<task_id>` branch when the frozen owner payload
+has `push: true`; no main merge or deployment. In-memory storage loses all data on
+restart; authentication and production operation are deliberately out of scope.
+Preserving these inputs is preparation for future P2-04, not a benchmark run.

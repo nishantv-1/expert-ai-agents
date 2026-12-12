@@ -1,0 +1,29 @@
+{
+  "target": "nest-books",
+  "requirements": [
+    "Implement Book Management REST API in the clean NestJS/Fastify TypeScript starter using in-memory storage only.",
+    "Book JSON fields are generated id, title, author and isbn (a 13-digit ISBN-13 string with valid checksum).",
+    "POST /books returns 201; GET /books returns a JSON array; GET /books/:id returns a book or 404; PATCH /books/:id returns an updated book or 404.",
+    "Trim title/author and require nonblank strings; validate ISBN-13 checksum; reject wrong types, explicit nulls and unknown DTO fields with 400.",
+    "Enforce unique ISBN on creation and updates with 409; allow a book to retain its own ISBN; partial updates preserve omitted fields and id.",
+    "Use NestJS DI with thin controllers, a service depending on a repository abstraction and an in-memory implementation; strict TypeScript and focused SOLID responsibilities.",
+    "Keep createApplication() exported from src/main.ts. Export CreateBookDto from src/books/dto/create-book.dto.ts and UpdateBookDto from src/books/dto/update-book.dto.ts for independent validation-unit checks.",
+    "No authentication, database, deployment, package installation or changes outside apps/books/src/**/*.ts. Existing dependencies are copied and read-only."
+  ],
+  "acceptance_criteria": [
+    "4 independent DTO unit checks: valid create; required/nonblank/type validation; ISBN-13 checksum; partial update/null/unknown-field validation.",
+    "3 independent integration checks: real Nest DI service/repository resolution, create/retrieve/update flow and isolated in-memory app instances.",
+    "10 independent HTTP API checks: trimmed creation/generated IDs, list, retrieval, missing GET/PATCH, invalid create DTOs, checksum, unique create, unique update/self ISBN, partial updates and invalid update DTOs.",
+    "Build, strict typecheck, ESLint, Prettier, all unit/integration/API checks and a structural SOLID check must pass independently; preserve code/Git evidence and self-review. Operator architectural review is reported separately."
+  ],
+  "checks": [
+    "build",
+    "typecheck",
+    "lint",
+    "prettier",
+    "unit",
+    "integration",
+    "api",
+    "solid"
+  ]
+}

@@ -222,15 +222,26 @@ def execute(codex, workspace, timeout, lock_fd):
     return {"exit_code": 0, **verify_deliverable(workspace)}
 
 
-def run_codex(codex, workspace, timeout, lock_fd, prompt):
+def run_codex(codex, workspace, timeout, lock_fd, prompt, event_log=None):
     # No token in argv, stdin, or environment; raw model output is never logged/published.
     environment = {k: v for k, v in os.environ.items()
                    if not any(word in k.upper() for word in ("TOKEN", "SECRET", "PASSWORD", "API_KEY"))}
     command = [codex, "--no-daemon", "--ask-for-approval", "never", "exec", "--ephemeral",
                "--sandbox", "workspace-write", "--color", "never", "-C", str(workspace), prompt]
-    process = subprocess.Popen(command, stdin=subprocess.DEVNULL,
-                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                               env=environment, start_new_session=True, pass_fds=(lock_fd,))
+    stream = None
+    if event_log is not None:
+        command.insert(-1, "--json")
+        stream = event_log.open("wb")
+        event_log.chmod(0o600)
+    try:
+        process = subprocess.Popen(command, stdin=subprocess.DEVNULL,
+                                   stdout=stream if stream is not None else subprocess.DEVNULL,
+                                   stderr=subprocess.DEVNULL,
+                                   env=environment, start_new_session=True, pass_fds=(lock_fd,))
+    except BaseException:
+        if stream is not None:
+            stream.close()
+        raise
     awake = None
     try:
         awake = subprocess.Popen(
@@ -255,6 +266,8 @@ def run_codex(codex, workspace, timeout, lock_fd, prompt):
             except subprocess.TimeoutExpired:
                 awake.kill()
                 awake.wait()
+        if stream is not None:
+            stream.close()
     if code != 0:
         raise RunnerError(f"Codex exited with code {code}")
 
@@ -383,7 +396,7 @@ def poll(github, state_dir, codex, timeout, lock_fd, stop_requested=None, develo
             break
         record = {"status": "running", "reported": False, "dor_passed": True}
         if is_development:
-            record.update(task_type=backend_tasks.TASK, task_id=body["task_id"], pinned_base=body["base_commit"])
+            record.update(task_type=backend_tasks.TASK, task_id=body["task_id"], pinned_base=body["base_commit"], target=body["target"])
         state[str(number)] = record
         save_state(state_dir, state)  # Durable claim BEFORE publishing or starting Codex.
         started = time.monotonic()

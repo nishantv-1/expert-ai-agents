@@ -1,4 +1,4 @@
-"""One locally allowlisted backend fixture; no arbitrary issue commands or targets."""
+"""Locally allowlisted backend assignments; no arbitrary issue commands or targets."""
 
 import hashlib
 import json
@@ -21,6 +21,14 @@ ACCEPTANCE = ["Preserve internal whitespace and Unicode.", "GET /greet uses norm
 
 class DevelopmentError(Exception):
     """Only static messages are surfaced; raw tool output stays local."""
+
+
+def books():
+    if __package__:
+        from . import book_tasks
+    else:
+        import book_tasks
+    return book_tasks
 
 
 def clean_environment():
@@ -48,6 +56,8 @@ def config(root):
 def payload(issue, root, repository, owner):
     try:
         body = json.loads(issue.get("body") or "")
+        if isinstance(body, dict) and body.get("target") == "nest-books":
+            return books().payload(issue, root, repository, owner)
         tools = config(root)
         if (issue.get("state") != "open" or issue.get("user", {}).get("login") != owner
                 or issue.get("author_association") != "OWNER"
@@ -67,6 +77,8 @@ def payload(issue, root, repository, owner):
 
 
 def preflight(root, body):
+    if body.get("target") == "nest-books":
+        return books().preflight(root, body)
     try:
         for name in ("greeting.cjs", "server.cjs", "checks.cjs", "eslint.config.cjs"):
             path = "fixtures/backend/" + name
@@ -165,6 +177,8 @@ def verification_sandbox():
 
 
 def execute(root, body, workspace, codex, timeout, lock_fd, run_codex):
+    if body.get("target") == "nest-books":
+        return books().execute(root, body, workspace, codex, timeout, lock_fd, run_codex)
     tools = config(root)
     deadline = time.monotonic() + timeout
     artifacts = workspace.parent.parent / "artifacts" / workspace.name
@@ -225,6 +239,8 @@ def execute(root, body, workspace, codex, timeout, lock_fd, run_codex):
 
 
 def done(record, workspace):
+    if record.get("target") == "nest-books":
+        return books().done(record, workspace)
     try:
         evidence = record["development"]
         if (record.get("dor_passed") is not True or type(record.get("exit_code")) is not int
@@ -255,6 +271,8 @@ def done(record, workspace):
 
 
 def report(record, workspace):
+    if record.get("target") == "nest-books":
+        return books().report(record, workspace)
     verified = record["status"] == "passed" and done(record, workspace)
     status = "uncertain" if record["status"] == "passed" and not verified else record["status"]
     body = f"{MARKER}\nP2-02 status: **{status}**; duration {record.get('duration_seconds', 0):.2f}s.\n\n"

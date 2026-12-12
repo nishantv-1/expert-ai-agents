@@ -1,0 +1,27 @@
+{
+  "node": "v22.22.3",
+  "codex": "codex-cli 0.177.1",
+  "os": "macOS-12.7.6-x86_64-i386-64bit-Mach-O",
+  "model_configuration": {
+    "model": "gpt-6.1-sol",
+    "model_reasoning_effort": "medium"
+  },
+  "configuration_sha256": "529889bdd96e6457e832500e2cfdf96326f74e5f97157817ffee7d3bf62ac8f0",
+  "dependencies": {
+    "@nestjs/common": "11.2.3",
+    "@nestjs/core": "11.2.3",
+    "@nestjs/platform-fastify": "11.2.12",
+    "fastify": "5.12.9",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "class-validator": "0.14.4",
+    "class-transformer": "0.5.1",
+    "typescript": "5.9.3",
+    "eslint": "9.39.5",
+    "prettier": "3.9.6",
+    "@typescript-eslint/parser": "8.75.0",
+    "@typescript-eslint/eslint-plugin": "8.75.0",
+    "@types/node": "24.13.4"
+  },
+  "dependency_source": "existing installed packages; copied, not installed"
+}
