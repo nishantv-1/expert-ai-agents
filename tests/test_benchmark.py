@@ -60,19 +60,22 @@ class BenchmarkTests(unittest.TestCase):
         self.assertNotIn('max_model_calls": 3', expert)
         self.assertNotIn('docs/knowledge-base.md', normal)
 
-    def test_guard_denies_history_and_other_worktrees(self):
-        text = b.guard(Path('/private/tmp/own'), {'modules':'/private/tmp/deps'}, Path('/private/tmp/log'))
+    def test_profile_denies_history_and_other_worktrees(self):
+        options = b.permission_options(Path('/private/tmp/own'), {'modules':'/private/tmp/deps'})
+        table = options[1]
         for name in ('/Users/nishant/projects', '/private/tmp', str(Path.home() / '.codex')):
-            self.assertIn(name, text)
-        self.assertIn('(allow file-write* (subpath "/private/tmp/own"))', text)
-        self.assertNotIn('(allow file-write* (subpath "/private/tmp/deps"))', text)
+            self.assertIn(json.dumps(name) + ' = "deny"', table)
+        self.assertIn('"/private/tmp/own/apps/books/src" = "write"', table)
+        self.assertIn('"/private/tmp/deps" = "read"', table)
 
     def test_runner_optional_guard_and_configuration_preserve_default_path(self):
         with mock.patch.object(runner.subprocess, 'Popen', side_effect=OSError()) as popen:
             with self.assertRaises(OSError):
-                runner.run_codex('/codex', self.root, 1, 0, 'task', extra_args=b.OPTIONS, execution_guard='guard', execution_home='/fresh/home')
+                runner.run_codex('/codex', self.root, 1, 0, 'task', extra_args=b.OPTIONS, execution_home=Path('/fresh/home'), permission_profile='benchmark')
         argv = popen.call_args.args[0]
-        self.assertEqual(argv[:3], ['/usr/bin/sandbox-exec', '-p', 'guard'])
+        self.assertEqual(argv[0], '/codex')
+        self.assertNotIn('--sandbox', argv)
+        self.assertIn('default_permissions="benchmark"', argv)
         self.assertIn('--ignore-user-config', argv)
         self.assertEqual(argv[-1], 'task')
         self.assertEqual(popen.call_args.kwargs['env']['CODEX_HOME'], '/fresh/home')
@@ -107,3 +110,21 @@ class BenchmarkTests(unittest.TestCase):
         self.assertFalse(result['final_success'])
         self.assertEqual(result['host_error'], 'RuntimeError')
         self.assertTrue((self.root / 'evidence/R01/result.json').is_file())
+
+    def test_native_tool_sandbox_failure_blocks_before_generation(self):
+        workspace = self.root / 'workspace'
+        workspace.mkdir()
+        with mock.patch.object(b.subprocess, 'run', return_value=mock.Mock(returncode=71)), \
+             mock.patch.object(runner, 'run_codex') as run:
+            with self.assertRaisesRegex(RuntimeError, 'no model call permitted'):
+                b.probe(workspace, {'modules':'/modules', 'node':'/node'}, self.root / 'events')
+            run.assert_not_called()
+
+    def test_successful_native_probe_uses_cli_profile_without_model(self):
+        workspace = self.root / 'workspace'
+        workspace.mkdir()
+        with mock.patch.object(b.subprocess, 'run', return_value=mock.Mock(returncode=0)) as command:
+            result = b.probe(workspace, {'modules':'/modules', 'node':'/node'}, self.root / 'events')
+        self.assertTrue(result['external_network_denied'])
+        self.assertEqual(command.call_count, 1)
+        self.assertEqual(command.call_args.args[0][1:4], ['sandbox','-P','benchmark'])

@@ -37,14 +37,15 @@
       "arm": "B"
     }
   ],
-  "configuration": "Explicit clean CLI configuration shared by both arms; original model/reasoning/tool versions, no inherited project plugins/memory",
+  "configuration": "Same original executable/model/reasoning and explicit shared clean configuration, now using the installed CLI named permission profile without legacy --sandbox or an outer sandbox. No new services/dependencies.",
   "snapshot": "Exact apps/books export only; independent new repositories with identical deterministic base commit. Full upstream history/profile/KB omitted from both working trees. B receives frozen augmentation via prompt only.",
   "end_to_end_boundary": "Immediately before starter export/init through final check/scope and local evidence commit, before record serialization. Shared dependency preflight excluded and reported separately.",
   "feedback": "All applicable frozen checks collected; build-dependent tests blocked on build failure; at most one repair with actual diagnostics (max 16000 characters), no human guidance",
   "quota_policy": "Stop on emitted usage/quota/rate-limit or unavailable-model error; retain partial results, do not buy credits",
   "review": "rubric.md; partial blinded review before revealing mapping; test-writing quality not numerically scored",
   "cache": "No unsupported cache reset; record actual cached/uncached input and execution order; P2-03 is historical only",
-  "cli_state": "Fresh per-run CODEX_HOME; existing auth.json symlink only (no credential copy); all original CLI state/history/SQLite/skills denied. Both arms identical.",
-  "revision": 2,
-  "startup_incident": "Retain aborted pre-generation series under evidence/p2-04/startup-failure; corrected ancestor metadata permission and strengthened startup probe. Entire measured series fresh; no generated solution reruns."
+  "cli_state": "Fresh per-run CODEX_HOME with existing-auth symlink; tool policy denies all original CLI history and per-run home except scratch tmp; no copied credentials.",
+  "revision": 3,
+  "startup_incident": "Retain two complete aborted configurations under evidence/p2-04/startup-failure and nested-sandbox-failure. One pre-model startup failure and one model-completed tool-infrastructure failure, no solution edits. Protocol v3 begins a whole fresh three-pair series, with all prior failed invocations reported separately and no generated solution selectively rerun.",
+  "isolation": "CLI native permission profile: source-only writes, workspace read, frozen acceptance/dependencies read-only; deny /private/tmp, /Users/nishant/projects and original ~/.codex except explicit current-run/tools roots; shell network disabled; web/apps/browser/plugins/memory/delegation disabled. Validate actual CLI sandbox with source write, metadata/acceptance write denial, prior-input denial and failed outbound connection before each call."
 }

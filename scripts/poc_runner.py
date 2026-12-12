@@ -222,29 +222,31 @@ def execute(codex, workspace, timeout, lock_fd):
     return {"exit_code": 0, **verify_deliverable(workspace)}
 
 
-def run_codex(codex, workspace, timeout, lock_fd, prompt, event_log=None, extra_args=(), execution_guard=None,
-              execution_home=None):
+def run_codex(codex, workspace, timeout, lock_fd, prompt, event_log=None, extra_args=(),
+              execution_home=None, permission_profile=None):
     # No token in argv, stdin, or environment; raw model output is never logged/published.
     environment = {k: v for k, v in os.environ.items()
                    if not any(word in k.upper() for word in ("TOKEN", "SECRET", "PASSWORD", "API_KEY"))}
     if execution_home is not None:
         environment['CODEX_HOME'] = str(execution_home)
+        environment['TMPDIR'] = str(execution_home / 'tmp')
     command = [codex, "--no-daemon", "--ask-for-approval", "never", "exec", "--ephemeral",
                "--sandbox", "workspace-write", "--color", "never", "-C", str(workspace), prompt]
+    if permission_profile is not None:
+        # Legacy --sandbox would override the named policy, including read denial.
+        command[6:8] = ['-c', 'default_permissions=' + json.dumps(permission_profile)]
     command[-1:-1] = list(extra_args)
     stream = None
     if event_log is not None:
         command.insert(-1, "--json")
         stream = event_log.open("wb")
         event_log.chmod(0o600)
-    if execution_guard is not None:
-        command = ["/usr/bin/sandbox-exec", "-p", execution_guard, *command]
     try:
         process = subprocess.Popen(command, stdin=subprocess.DEVNULL,
                                    stdout=stream if stream is not None else subprocess.DEVNULL,
                                    stderr=subprocess.DEVNULL,
                                    env=environment, start_new_session=True, pass_fds=(lock_fd,),
-                                   **({"cwd": workspace} if execution_guard is not None else {}))
+                                   **({"cwd": workspace} if execution_home is not None else {}))
     except BaseException:
         if stream is not None:
             stream.close()

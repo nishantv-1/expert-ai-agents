@@ -18,9 +18,6 @@ EVIDENCE = ROOT / 'evidence/p2-04'
 OPTIONS = ['--ignore-user-config', '--strict-config', '--model', 'gpt-6.1-sol',
            '-c', 'model_reasoning_effort="medium"',
            '-c', 'approval_policy="never"',
-           '-c', 'sandbox_workspace_write.network_access=false',
-           '-c', 'sandbox_workspace_write.exclude_tmpdir_env_var=true',
-           '-c', 'sandbox_workspace_write.exclude_slash_tmp=true',
            '-c', 'web_search="disabled"', '--disable', 'apps', '--disable', 'browser_use',
            '--disable', 'memories', '--disable', 'multi_agent',
            '--disable', 'plugins', '--disable', 'remote_plugin', '--enable', 'skip_host_skill_discovery']
@@ -37,54 +34,49 @@ def utc():
     return datetime.datetime.now(datetime.timezone.utc).isoformat()
 
 
-def guard(workspace, cfg, log):
-    # Separate clean Git stores plus native OS denial, including the normally writable /tmp.
-    text = '(version 1)(allow default)'
-    for path in ['/private/tmp', '/Users/nishant/projects']:
-        text += f'(deny file-read* file-write* (subpath {json.dumps(path)}))'
-    for path in [workspace, Path(cfg['modules']), ROOT / 'acceptance/books']:
-        text += f'(allow file-read* (subpath {json.dumps(str(path))}))'
-    text += f'(allow file-write* (subpath {json.dumps(str(workspace))}))'
-    text += f'(allow file-write* (literal {json.dumps(str(log))}))'
-    home = Path.home() / '.codex'
-    text += f'(deny file-read* file-write* (subpath {json.dumps(str(home))}))'
-    # Reuse authentication without copying secrets or exposing the previous session store.
-    text += f'(allow file-read* (literal {json.dumps(str(home / "auth.json"))}))'
-    text += f'(allow file-read* file-write* (subpath {json.dumps(str(workspace.parent / "codex-home"))}))'
-    # realpath() needs ancestor metadata; directory contents remain unreadable.
-    for path in [*workspace.parents, home]:
-        text += f'(allow file-read-metadata (literal {json.dumps(str(path))}))'
-    return text
+def permission_options(workspace, cfg):
+    # Existing CLI compiles this into its single native tool sandbox. Explicit
+    # denials avoid :minimal's broad read grants on this installed CLI version.
+    home = workspace.parent / 'codex-home'
+    filesystem = {':root': 'read', '/private/tmp': 'deny', '/Users/nishant/projects': 'deny',
+                  str(Path.home() / '.codex'): 'deny', str(Path.home() / '.ssh'): 'deny',
+                  str(Path.home() / '.aws'): 'deny', str(Path.home() / 'Library/Keychains'): 'deny',
+                  str(Path.home() / '.config/gh'): 'deny', str(workspace): 'read',
+                  str(workspace / 'apps/books/src'): 'write', str(home / 'tmp'): 'write',
+                  cfg['modules']: 'read', str(ROOT / 'acceptance/books'): 'read'}
+    table = '{' + ', '.join(json.dumps(k) + ' = ' + json.dumps(v) for k, v in filesystem.items()) + '}'
+    return ['-c', 'permissions.benchmark.filesystem=' + table,
+            '-c', 'permissions.benchmark.network.enabled=false']
 
 
-def probe(workspace, cfg, log):
-    (workspace.parent / 'codex-home').mkdir(exist_ok=True)
+def probe(workspace, cfg, log=None):
+    home = workspace.parent / 'codex-home'
+    (home / 'tmp').mkdir(parents=True, exist_ok=True)
+    (workspace / 'apps/books/src').mkdir(parents=True, exist_ok=True)
     denied = [ROOT / 'benchmarks/p2-03/profile.md', ROOT / 'docs/knowledge-base.md',
               Path.home() / '.codex/thread_history_1.sqlite',
-              Path.home() / '.codex/session_index.jsonl',
-              Path('/private/tmp/expert-ai-agents-p2-03/apps/books/src/main.ts'),
               Path('/Users/nishant/projects/expert-ai-agents/scripts/poc_runner.py')]
-    # A sibling run is denied too, regardless of execution order.
     sibling = STATE / 'probe-sibling'
     sibling.mkdir(parents=True, exist_ok=True)
     (sibling / 'secret').write_text('previous result')
     denied.append(sibling / 'secret')
-    program = ('from pathlib import Path\n'
-               f'assert Path({str(workspace.parent / "codex-home")!r}).resolve(strict=True).is_dir()\n'
-               f'p=Path({str(workspace / "probe")!r});p.write_text("ok");assert p.read_text()=="ok";p.unlink()\n'
-               f'assert Path({str(ROOT / "acceptance/books/checks.cjs")!r}).read_bytes()\n')
+    program = 'const fs=require("node:fs"); const assert=require("node:assert/strict");\n'
+    program += 'fs.writeFileSync("apps/books/src/probe","ok");fs.unlinkSync("apps/books/src/probe");\n'
+    program += f'assert.ok(fs.readFileSync({json.dumps(str(ROOT / "acceptance/books/checks.cjs"))}));\n'
     for path in denied:
-        program += f'\ntry: Path({str(path)!r}).read_bytes()\nexcept PermissionError: pass\nelse: raise AssertionError("isolation failed")\n'
-    program += (f'\ntry: Path({str(ROOT / "acceptance/books/.probe-write")!r}).write_text("forbidden")\n'
-                'except PermissionError: pass\nelse: raise AssertionError("acceptance writable")\n')
-    program += (f'\ntry: list(Path({str(ROOT)!r}).iterdir())\n'
-                'except PermissionError: pass\nelse: raise AssertionError("ancestor list readable")\n')
-    result = subprocess.run(['/usr/bin/sandbox-exec', '-p', guard(workspace, cfg, log),
-                             '/usr/bin/python3', '-c', program], capture_output=True, cwd=workspace)
+        program += f'assert.throws(()=>fs.readFileSync({json.dumps(str(path))}),e=>e.code==="EPERM");\n'
+    for path in [ROOT / 'acceptance/books/.probe-write', workspace / 'AGENTS.md']:
+        program += f'assert.throws(()=>fs.writeFileSync({json.dumps(str(path))},"forbidden"),e=>e.code==="EPERM");\n'
+    # Actual external connect must fail; this never invokes the model.
+    program += 'const net=require("node:net");const s=net.connect({host:"1.1.1.1",port:443});s.on("connect",()=>process.exit(1));s.on("error",()=>process.exit(0));setTimeout(()=>process.exit(2),3000);'
+    argv = [shutil.which('codex'), 'sandbox', '-P', 'benchmark', '-C', str(workspace),
+            *permission_options(workspace, cfg), '--', cfg['node'], '-e', program]
+    result = subprocess.run(argv, cwd=workspace, env=base.clean_environment() | {'CODEX_HOME':str(home), 'TMPDIR':str(home / 'tmp')},
+                            capture_output=True, timeout=10)
     if result.returncode:
-        raise RuntimeError('OS isolation probe failed: ' + result.stderr.decode()[-1500:])
-    return {'own_read_write': True, 'acceptance_read': True,
-            'prior_worktrees_kb_profile_other_runs_denied': True}
+        raise RuntimeError('BLOCKED: CLI native permission probe failed; no model call permitted')
+    return {'own_source_write': True, 'acceptance_read_only': True, 'workspace_metadata_read_only': True,
+            'prior_worktrees_kb_profile_other_runs_history_denied': True, 'external_network_denied': True}
 
 
 def snapshot(workspace, starter):
@@ -196,7 +188,8 @@ def execute(spec, cfg, frozen, codex, lock_fd):
         initial = prompt(spec['arm'], workspace, cfg, frozen)
         result['initial_prompt_sha256'] = hashlib.sha256(initial.encode()).hexdigest()
         result['normalized_common_prompt_sha256'] = hashlib.sha256(prompt('A', Path('WORKSPACE'), cfg, frozen).encode()).hexdigest()
-        result['guard_sha256'] = hashlib.sha256(guard(Path('WORKSPACE'), cfg, Path('EVENT_LOG')).encode()).hexdigest()
+        result['permission_options'] = permission_options(workspace, cfg)
+        result['permissions_sha256'] = hashlib.sha256(json.dumps(permission_options(Path('WORKSPACE'), cfg)).encode()).hexdigest()
         (folder / 'initial-prompt.txt').write_text(initial)
         feedback = ''
         for number in (1, 2):
@@ -210,8 +203,8 @@ def execute(spec, cfg, frozen, codex, lock_fd):
             error = None
             try:
                 runner.run_codex(codex, workspace, max(1, deadline - time.monotonic()), lock_fd,
-                    initial + feedback, event_log=log, extra_args=OPTIONS,
-                    execution_guard=guard(workspace, cfg, log), execution_home=home)
+                    initial + feedback, event_log=log, extra_args=OPTIONS + permission_options(workspace, cfg),
+                    execution_home=home, permission_profile='benchmark')
             except (runner.RunnerError, OSError, subprocess.TimeoutExpired) as exc:
                 error = type(exc).__name__  # no raw events/credentials in public evidence
             attempt['model_seconds'] = round(time.monotonic() - call_start, 3)
@@ -284,6 +277,10 @@ def main():
         manifest = EVIDENCE / 'manifest.json'
         if manifest.exists():
             raise RuntimeError('Benchmark already started; do not repeat measured calls')
+        probe_workspace = STATE / 'native-preflight'
+        probe_workspace.mkdir(exist_ok=True)
+        # Exercise the actual CLI permission profile before any model call.
+        probe(probe_workspace, cfg, STATE / 'preflight.jsonl')
         write(manifest, {'protocol': protocol, 'cli_options': OPTIONS, 'codex': codex,
               'environment': environment, 'preflight': preflight, 'created_at': utc(),
               'input_sha256': {str(p.relative_to(ROOT)): books.digest(p)

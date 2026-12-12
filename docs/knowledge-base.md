@@ -1,3 +1,30 @@
+## P2-04 nested sandbox prerequisite — 2026-12-12 (VERIFIED)
+
+- Incident: the corrected-home R01 model call completed but its shell tools failed
+  with `sandbox-exec: sandbox_apply: Operation not permitted`. Starter unchanged;
+  no deliverable or engineering checks. Entire failed configuration is retained.
+- Root cause: this Mac rejects the CLI tool sandbox inside the outer native guard.
+  A no-network local reproduction exits 71 with the same error.
+- Failed attempts: help/file probes missed nesting; a discarded single outer
+  sandbox could not pin Codex transport IPs (native filter rejects nonlocal IPs).
+  No model call used that discarded alternative.
+- Fix: use the installed CLI's named permission profile as its single native tool
+  sandbox; omit legacy `--sandbox`, which would override the profile. The existing
+  client transport remains separate; model shell networking is disabled. No proxy
+  or service added. See [CLI permissions](https://learn.chatgpt.com/docs/permissions).
+- Additional diagnostic: `:minimal` in this installed version allowed the KB read
+  despite a root deny. Use explicit denies for all prior workspace/history roots
+  with narrower current-source/tool grants; probe the actual denied files rather
+  than assuming a profile name proves isolation.
+- Verification: real `codex sandbox -P benchmark` Node probe permits source writes,
+  denies workspace metadata/acceptance writes, blocks previous worktrees/profile/
+  KB/CLI-history reads and an external TCP connection. CLI prompt preview confirms
+  the same managed filesystem entries. These probes run before measured calls.
+- All earlier invocations and consumed usage remain under `evidence/p2-04/`;
+  protocol v3 starts the complete fresh series, not selective solution retries.
+  No manual solution edits or human repair hints. Frozen context remains unchanged.
+
+
 ## P2-04 CLI startup metadata — 2026-12-12 (VERIFIED)
 
 - Incident: the initial series stopped on R01 in 0.493 seconds, with empty CLI
