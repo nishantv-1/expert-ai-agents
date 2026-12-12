@@ -1,3 +1,54 @@
+## P2-05 restricted Node test discovery — 2026-12-12 (VERIFIED)
+
+- Incident: the agent-facing `node --test <absolute-test-file>` reproduction exited
+  1 with "Could not find" despite the test file's explicit read grant. This was
+  caught before any model call; host baseline tests were already reproducing the race.
+- Root cause: Node test-file discovery traversed denied ancestor metadata; the
+  regular module loader with preserve-symlink flags could read the granted file.
+- Failed attempt: adding preserve-symlink flags to `--test` did not fix discovery.
+- Fix: agent reproduction uses the existing Node test module's direct require
+  (`node --preserve-symlinks --preserve-symlinks-main -e ...`), which automatically
+  executes the same frozen node:test cases. No permission widening or test changes.
+- Verification: actual CLI-managed sandbox execution reports 5 passes / 1 intended
+  capacity-race failure, with no stderr; retained in
+  `evidence/p2-05/baselines/source/agent-policy-reproduction.log`. Host verification
+  still rebuilds edited source and uses its normal independent test runner.
+- Status: VERIFIED manual bootstrap fix; supplied equally as tool plumbing, not
+  part of the learned source-defect record.
+
+## P2-05 future-artifact isolation probe — 2026-12-12 (VERIFIED)
+
+- Incident: the native preflight asserted EPERM when reading a source solution
+  artifact that did not yet exist; the actual error was ENOENT. No model was called.
+- Root cause: a transfer-only source-solution denial assertion was also included
+  before solving the source defect. A nonexistent file cannot prove access denial.
+- Failed attempts: the unchanged strict EPERM probe failed twice before diagnostics
+  exposed the missing artifact path. The permission policy was not broadened.
+- Fix: source preflight targets the existing frozen peer fixture; transfer preflight
+  additionally targets the actual source solution after independent verification.
+  Keep strict EPERM assertions; do not accept ENOENT as isolation evidence.
+- Verification: focused regression checks stage-specific paths; real CLI native
+  probe denies existing peer input, KB/history, test/metadata writes and network.
+  Model-facing original reproduction runs and fails for the intended source race.
+- Status: VERIFIED bootstrap fix, excluded from selected task learning.
+
+## P2-05 preflight sequencing — 2026-12-12 (VERIFIED)
+
+- Incident: a manual agent-policy reproduction diagnostic raised FileNotFoundError
+  for its working directory before a subprocess started. No model was invoked.
+- Root cause: the diagnostic depended on a workspace created after the still-running
+  dependency fingerprint check; those dependent bootstrap actions were launched
+  without waiting for directory creation.
+- Failed attempt: starting the reproduction with that not-yet-created cwd.
+- Fix: explicitly create the preflight workspace, run the native permission probe,
+  then execute its dependent reproduction. Keep fingerprint validation as a gate
+  before measured execution; do not assume a parallel preflight has completed.
+- Verification: native source-write/KB-history-test-write/network-denial probes
+  pass; the model-facing test now exits 1 for the intended capacity race with
+  `# fail 1`, not a missing directory or permission error. Evidence:
+  `evidence/p2-05/baselines/source/agent-policy-reproduction.log`.
+- Status: VERIFIED bootstrap fix; not included in measured task learning.
+
 ## P2-04 stored patch whitespace — 2026-12-12 (VERIFIED)
 
 - Incident: final branch whitespace inspection flagged seven lines in six stored

@@ -22,10 +22,13 @@ IDS = {'source-expert': ('source', 'B'), 'transfer-normal-1': ('transfer', 'A'),
 
 def config(task):
     cfg = b.books.config(ROOT)
+    other = 'transfer/src/deliveries.ts' if task == 'source' else 'source/src/reservations.ts'
+    denied = [str(ROOT / 'fixtures/learning' / other)]
+    if task == 'transfer':
+        denied.append(str(EVIDENCE / 'source-expert/src/reservations.ts'))
     return cfg | {'task': task, 'acceptance': str(ROOT / 'acceptance/learning' / task),
         'baseline_build': str(STATE / 'baselines' / task / 'build'),
-        'denied_paths': [str(ROOT / 'fixtures/learning' / ('transfer' if task == 'source' else 'source')),
-                         str(EVIDENCE / 'source-expert/src/reservations.ts')]}
+        'denied_paths': denied}
 
 
 def verify(workspace, pinned, cfg, folder, deadline, *, baseline=False):
@@ -67,7 +70,7 @@ def prompt(arm, workspace, cfg, frozen):
         + '\n' + (BENCH / 'project-instructions.md').read_text()
         + f'\nWorkspace: {workspace}. Read-only modules: {cfg["modules"]}. '
         + f'Reproduce the frozen baseline: NODE_PATH={cfg["modules"]} BOOK_BUILD={cfg["baseline_build"]} '
-        + f'{cfg["node"]} --test --test-name-pattern=concurrency: {cfg["acceptance"]}/checks.cjs\n'
+        + f'''{cfg["node"]} --preserve-symlinks --preserve-symlinks-main -e 'require("{cfg["acceptance"]}/checks.cjs")'\n'''
         + f'Formatter: {cfg["node"]} --preserve-symlinks --preserve-symlinks-main '
         + f'{cfg["modules"]}/prettier/bin/prettier.cjs --write apps/books/src\n'
         + 'Host independently rebuilds edited source and runs all seven applicable stages; HTTP API checks are not applicable to these constructor-injected backend modules. '

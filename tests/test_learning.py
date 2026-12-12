@@ -19,6 +19,8 @@ class LearningTests(unittest.TestCase):
             normal=learning.prompt('A',Path('/workspace'),cfg,{})
             expert=learning.prompt('B',Path('/workspace'),cfg,{})
         self.assertTrue(expert.endswith(normal)); self.assertNotIn('KB-TEST',normal); self.assertIn('KB-TEST',expert)
+        self.assertIn("-e 'require(", normal)
+        self.assertNotIn(' --test ', normal)
 
     def test_source_prompt_cannot_contain_future_learning(self):
         cfg={'task':'source','modules':'/modules','node':'/node','baseline_build':'/original/build','acceptance':'/tests'}
@@ -46,3 +48,11 @@ class LearningTests(unittest.TestCase):
             self.assertEqual((workspace/'apps/books/src/defect.ts').read_text(),'broken baseline')
             self.assertEqual(set(hashes),{'apps/books/src/defect.ts'})
             self.assertFalse((workspace/'fixtures').exists())
+
+    def test_source_probe_uses_existing_peer_input_not_future_solution(self):
+        with mock.patch.object(b.books,'config',return_value={'modules':'/modules'}):
+            source=learning.config('source'); transfer=learning.config('transfer')
+        self.assertEqual(len(source['denied_paths']),1)
+        self.assertTrue(Path(source['denied_paths'][0]).is_file())
+        self.assertNotIn(str(learning.EVIDENCE/'source-expert/src/reservations.ts'),source['denied_paths'])
+        self.assertIn(str(learning.EVIDENCE/'source-expert/src/reservations.ts'),transfer['denied_paths'])

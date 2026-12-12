@@ -1,0 +1,20 @@
+{
+  "starter_commit": "df66da45dcbc02599107f4ccf80df1d5fecc0cf3",
+  "files": {
+    "acceptance/learning/source/checks.cjs": "8dcaf853dace439f392fa3549dcefbeee1c2cb2e35c557a9ebc80fe2a310e557",
+    "acceptance/learning/source/eslint.config.cjs": "0e9179ef1b9fa8201d8f22170d720e9ec6c8544e8586fac552b3b260e1487d26",
+    "acceptance/learning/transfer/checks.cjs": "4a7001beefb34766b73ace750ba3d47a4303cdc7a513f051c37c5fc67e25ea74",
+    "acceptance/learning/transfer/eslint.config.cjs": "0e9179ef1b9fa8201d8f22170d720e9ec6c8544e8586fac552b3b260e1487d26",
+    "benchmarks/p2-03/profile.md": "9eaa5b03f933a56de99b38369c3ac1ff71538df606bf9d6ae674603312f5235d",
+    "benchmarks/p2-05/project-instructions.md": "7a657711728670bb25474dac1c0ab54422b3dea772a1b5496beccae81034b397",
+    "benchmarks/p2-05/protocol.json": "614d2856f9081d336fab1504e9912e1f9dea1157550c421eb1f92cf658c7a048",
+    "benchmarks/p2-05/requirements.json": "ac7e36b2f171763f28ae3de68ce8c46fac277dd7c400d1b39e7568349817f91b",
+    "benchmarks/p2-05/rubric.md": "4948e3980f9df6564658302e2d18dfd65498ef515cb73beec0ac5b7e2fdde083",
+    "fixtures/learning/source/package.json": "aa7034f9f134f2f04ff755adb0e72eed809b7309a3e6ba5352b993f7065f1404",
+    "fixtures/learning/source/src/reservations.ts": "593e51316922a229ffe02f7e3f39ba87970f5b02334d81f2a72436a94a7a7721",
+    "fixtures/learning/source/tsconfig.json": "ed907c4df93979d88e4f54f74588c83b04af1081362c30606ed2ceb029f47782",
+    "fixtures/learning/transfer/package.json": "aa7034f9f134f2f04ff755adb0e72eed809b7309a3e6ba5352b993f7065f1404",
+    "fixtures/learning/transfer/src/deliveries.ts": "ba01d856e1dd04fd775e3524a566e3d6ddfee11592b7a1ef7bf4ca238366e816",
+    "fixtures/learning/transfer/tsconfig.json": "ed907c4df93979d88e4f54f74588c83b04af1081362c30606ed2ceb029f47782"
+  }
+}
