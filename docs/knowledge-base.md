@@ -1,5 +1,32 @@
 # Knowledge Base
 
+## Phase 1 closure and P1-08 acceptance — 2026-12-12
+
+- [Phase 1 closure record](phase-1-closure.md) consolidates all evidenced
+  deliverables, operations, limitations and milestone provenance. No runner code,
+  dependencies, credential or installed launchd configuration changes are needed.
+- P1-08 [issue #7](https://github.com/nishantv-1/expert-ai-agents/issues/7#issuecomment-7650599174)
+  records **12.72 seconds, DoR PASS, DoD PASS and 3/3 applicable checks passed**.
+  Closure read back the GitHub result, checked the saved exit code/test evidence
+  and independently reverified the retained artifact and SHA-256.
+- P1-03 duplicate prevention/result reporting was delivered with P1-02 in
+  [commit 1400b29](https://github.com/nishantv-1/expert-ai-agents/commit/1400b298c0cdf80452dd1cd9f83688a4d4cfa475),
+  with [issue #4 evidence](https://github.com/nishantv-1/expert-ai-agents/issues/4#issuecomment-7649915974);
+  P1-04/P1-05/P1-06 strengthened it. There was no separate branch or deliverable.
+- P1-07 automatic ChatGPT result review was a one-time review scheduled for
+  **12 December 2026, 4:43 PM IST**, reference
+  `Automation_c65f137fd80881919e9ef2c20a1c0dec`. The owner identifies the evidence
+  in **“01 — ChatGPT & Codex Integration”**: ChatGPT reported automatic review of
+  issue #6 and commit `bbe8a9c41c43fe681241212fa206322f50eb62a7` without manual
+  result submission. This is ChatGPT-reported review evidence, not independently
+  verified repository/test evidence. It was scheduled, not instantly triggered
+  by a GitHub event, and performed no independent test execution. Closure does
+  not create, modify or rerun the schedule.
+- Final regression suite: **53 tests passed**; compilation and whitespace checks
+  passed. Runner safely stopped before integration. Ledger, retained evidence
+  files and dedicated LaunchAgent plist were fingerprinted and unchanged after
+  testing. Integration and resumed readiness are reported with the final commit.
+
 ## P1-06 DoR and DoD — 2026-12-12
 
 - Reused owner/repository/label/exact-payload authorization, durable claims,

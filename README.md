@@ -1,5 +1,9 @@
 # Expert AI Agents
 
+See the [Phase 1 closure record](docs/phase-1-closure.md) for deliverables,
+acceptance evidence, final verification and known limitations, including P1-07
+scheduled review and P1-08 issue #7 acceptance (12.72 seconds, 3/3 checks passed).
+
 P1-02 is a minimal automatic GitHub → Codex task execution proof of concept.
 It uses Python 3's standard library, the installed Codex CLI and its existing
 model/authentication configuration, and the existing macOS Keychain credential.
