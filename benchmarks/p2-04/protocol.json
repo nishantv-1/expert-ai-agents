@@ -44,5 +44,7 @@
   "quota_policy": "Stop on emitted usage/quota/rate-limit or unavailable-model error; retain partial results, do not buy credits",
   "review": "rubric.md; partial blinded review before revealing mapping; test-writing quality not numerically scored",
   "cache": "No unsupported cache reset; record actual cached/uncached input and execution order; P2-03 is historical only",
-  "cli_state": "Fresh per-run CODEX_HOME; existing auth.json symlink only (no credential copy); all original CLI state/history/SQLite/skills denied. Both arms identical."
+  "cli_state": "Fresh per-run CODEX_HOME; existing auth.json symlink only (no credential copy); all original CLI state/history/SQLite/skills denied. Both arms identical.",
+  "revision": 2,
+  "startup_incident": "Retain aborted pre-generation series under evidence/p2-04/startup-failure; corrected ancestor metadata permission and strengthened startup probe. Entire measured series fresh; no generated solution reruns."
 }

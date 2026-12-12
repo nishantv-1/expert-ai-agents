@@ -1,3 +1,22 @@
+## P2-04 CLI startup metadata — 2026-12-12 (VERIFIED)
+
+- Incident: the initial series stopped on R01 in 0.493 seconds, with empty CLI
+  events and unchanged starter. Retained under `evidence/p2-04/startup-failure`.
+- Root cause: the guard allowed the fresh CLI home contents but denied ancestor
+  metadata needed to canonicalize `CODEX_HOME`. The CLI exited 1 before model
+  initialization. The original help-only check had not initialized its home.
+- Failed attempt: help-only validation did not detect the startup failure.
+  Network-denied diagnostics reproduced the canonicalization error.
+- Fix: allow only literal ancestor metadata, keeping directory listings and file
+  contents denied. Extend the native probe to exercise strict home resolution and
+  reject ancestor listings. Use explicit noninteractive approval policy and
+  disable plugin/host skill discovery for both arms.
+- Verification: the corrected probe passes; a network-denied CLI diagnostic
+  progresses to transport retries, with no possible model response. Restart the
+  complete matched series with fresh Git stores and CLI homes under protocol v2;
+  retain the entire aborted series separately, with unknown token metrics. No
+  completed/generated solution is selectively rerun or manually repaired.
+
 ## P2-04 isolation bootstrap — 2026-12-12 (VERIFIED)
 
 - Incident: the native isolation probe failed before any measured model call.

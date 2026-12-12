@@ -17,11 +17,13 @@ STATE = ROOT / '.poc-state/benchmark'
 EVIDENCE = ROOT / 'evidence/p2-04'
 OPTIONS = ['--ignore-user-config', '--strict-config', '--model', 'gpt-6.1-sol',
            '-c', 'model_reasoning_effort="medium"',
+           '-c', 'approval_policy="never"',
            '-c', 'sandbox_workspace_write.network_access=false',
            '-c', 'sandbox_workspace_write.exclude_tmpdir_env_var=true',
            '-c', 'sandbox_workspace_write.exclude_slash_tmp=true',
            '-c', 'web_search="disabled"', '--disable', 'apps', '--disable', 'browser_use',
-           '--disable', 'memories', '--disable', 'multi_agent']
+           '--disable', 'memories', '--disable', 'multi_agent',
+           '--disable', 'plugins', '--disable', 'remote_plugin', '--enable', 'skip_host_skill_discovery']
 
 
 def write(path, data):
@@ -49,10 +51,14 @@ def guard(workspace, cfg, log):
     # Reuse authentication without copying secrets or exposing the previous session store.
     text += f'(allow file-read* (literal {json.dumps(str(home / "auth.json"))}))'
     text += f'(allow file-read* file-write* (subpath {json.dumps(str(workspace.parent / "codex-home"))}))'
+    # realpath() needs ancestor metadata; directory contents remain unreadable.
+    for path in [*workspace.parents, home]:
+        text += f'(allow file-read-metadata (literal {json.dumps(str(path))}))'
     return text
 
 
 def probe(workspace, cfg, log):
+    (workspace.parent / 'codex-home').mkdir(exist_ok=True)
     denied = [ROOT / 'benchmarks/p2-03/profile.md', ROOT / 'docs/knowledge-base.md',
               Path.home() / '.codex/thread_history_1.sqlite',
               Path.home() / '.codex/session_index.jsonl',
@@ -64,12 +70,15 @@ def probe(workspace, cfg, log):
     (sibling / 'secret').write_text('previous result')
     denied.append(sibling / 'secret')
     program = ('from pathlib import Path\n'
+               f'assert Path({str(workspace.parent / "codex-home")!r}).resolve(strict=True).is_dir()\n'
                f'p=Path({str(workspace / "probe")!r});p.write_text("ok");assert p.read_text()=="ok";p.unlink()\n'
                f'assert Path({str(ROOT / "acceptance/books/checks.cjs")!r}).read_bytes()\n')
     for path in denied:
         program += f'\ntry: Path({str(path)!r}).read_bytes()\nexcept PermissionError: pass\nelse: raise AssertionError("isolation failed")\n'
     program += (f'\ntry: Path({str(ROOT / "acceptance/books/.probe-write")!r}).write_text("forbidden")\n'
                 'except PermissionError: pass\nelse: raise AssertionError("acceptance writable")\n')
+    program += (f'\ntry: list(Path({str(ROOT)!r}).iterdir())\n'
+                'except PermissionError: pass\nelse: raise AssertionError("ancestor list readable")\n')
     result = subprocess.run(['/usr/bin/sandbox-exec', '-p', guard(workspace, cfg, log),
                              '/usr/bin/python3', '-c', program], capture_output=True, cwd=workspace)
     if result.returncode:
