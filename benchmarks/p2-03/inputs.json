@@ -1,0 +1,64 @@
+{
+  "starter_commit": "4f98202e2e293a4610a70183bb8bb08c6cbcc44d",
+  "issue": 12,
+  "issue_url": "https://github.com/nishantv-1/expert-ai-agents/issues/12",
+  "payload": {
+    "repository": "nishantv-1/expert-ai-agents",
+    "authorization": "P2-02: execute once",
+    "task": "backend-development",
+    "task_id": "p2-03-books-001",
+    "target": "nest-books",
+    "base_commit": "4f98202e2e293a4610a70183bb8bb08c6cbcc44d",
+    "requirements": [
+      "Implement Book Management REST API in the clean NestJS/Fastify TypeScript starter using in-memory storage only.",
+      "Book JSON fields are generated id, title, author and isbn (a 13-digit ISBN-13 string with valid checksum).",
+      "POST /books returns 201; GET /books returns a JSON array; GET /books/:id returns a book or 404; PATCH /books/:id returns an updated book or 404.",
+      "Trim title/author and require nonblank strings; validate ISBN-13 checksum; reject wrong types, explicit nulls and unknown DTO fields with 400.",
+      "Enforce unique ISBN on creation and updates with 409; allow a book to retain its own ISBN; partial updates preserve omitted fields and id.",
+      "Use NestJS DI with thin controllers, a service depending on a repository abstraction and an in-memory implementation; strict TypeScript and focused SOLID responsibilities.",
+      "Keep createApplication() exported from src/main.ts. Export CreateBookDto from src/books/dto/create-book.dto.ts and UpdateBookDto from src/books/dto/update-book.dto.ts for independent validation-unit checks.",
+      "No authentication, database, deployment, package installation or changes outside apps/books/src/**/*.ts. Existing dependencies are copied and read-only."
+    ],
+    "acceptance_criteria": [
+      "4 independent DTO unit checks: valid create; required/nonblank/type validation; ISBN-13 checksum; partial update/null/unknown-field validation.",
+      "3 independent integration checks: real Nest DI service/repository resolution, create/retrieve/update flow and isolated in-memory app instances.",
+      "10 independent HTTP API checks: trimmed creation/generated IDs, list, retrieval, missing GET/PATCH, invalid create DTOs, checksum, unique create, unique update/self ISBN, partial updates and invalid update DTOs.",
+      "Build, strict typecheck, ESLint, Prettier, all unit/integration/API checks and a structural SOLID check must pass independently; preserve code/Git evidence and self-review. Operator architectural review is reported separately."
+    ],
+    "checks": [
+      "build",
+      "typecheck",
+      "lint",
+      "prettier",
+      "unit",
+      "integration",
+      "api",
+      "solid"
+    ],
+    "push": true
+  },
+  "frozen_files": {
+    "acceptance/books/checks.cjs": "bcb4f194d2e9ddf80c33e20930fc864b3a47fc2e9fe7c17299a9588460308de7",
+    "acceptance/books/eslint.config.cjs": "0e9179ef1b9fa8201d8f22170d720e9ec6c8544e8586fac552b3b260e1487d26",
+    "acceptance/books/solid.cjs": "cc8139136d12d41f7d2f12b0f818e6301d957beffdf2d32b3a92a3b281fc2680",
+    "apps/books/package.json": "aa7034f9f134f2f04ff755adb0e72eed809b7309a3e6ba5352b993f7065f1404",
+    "apps/books/src/app.module.ts": "8d99d197bdcc978faac7086e9e23881da98404807b4df3be89307caf4e8aefcd",
+    "apps/books/src/main.ts": "3aab74915e03567bc935da9b6439e0c0f5a549a5c7df0fda6178e68bcd688428",
+    "apps/books/tsconfig.json": "ed907c4df93979d88e4f54f74588c83b04af1081362c30606ed2ceb029f47782",
+    "benchmarks/p2-03/context.md": "1ca156980718952eda13df8a1947be6afb6767dc1bc2045f24c90e012c53d1c7",
+    "benchmarks/p2-03/dependency-fingerprint.json": "ce4b29940d93e3ff50f9ed021a712dc5ded963214ae2466388f3478f54bb79ba",
+    "benchmarks/p2-03/environment.json": "7f39fd74071f668efd0544b9543ca263219ff5addc44c157c2c39c79a0016023",
+    "benchmarks/p2-03/profile.md": "9eaa5b03f933a56de99b38369c3ac1ff71538df606bf9d6ae674603312f5235d",
+    "benchmarks/p2-03/prompt.txt": "a0135e9c72bc3f170f3534cfc09ddb772e8ba1b761b94f086b0dde35d326fb80",
+    "benchmarks/p2-03/requirements.json": "9229ead553b14c03cc885ab4407663774025f776f95afe19a17638cda21c4c71"
+  },
+  "prompt_sha256": "07965919d880b607f2ffc6efaf90791811248bae2e33aafbdab105160e74b2f9",
+  "protocol": {
+    "max_model_calls": 3,
+    "max_repairs_within_claim": 2,
+    "timeout_seconds": 900,
+    "worker_command": "python3 scripts/poc_runner.py --development --interval 2 --timeout 900",
+    "model_configuration": "frozen environment.json; no CLI model override",
+    "human_solution_edits": 0
+  }
+}
