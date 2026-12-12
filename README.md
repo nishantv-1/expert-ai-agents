@@ -167,3 +167,77 @@ PY
 Offline profile checks: `python3 -m unittest discover -s tests -p 'test_backend_profile.py' -v`.
 This checks the instruction contract and links; it does not prove engineering
 skill or replace real build/typecheck/lint/Prettier/unit/integration/API evidence.
+
+P2-02 adds an opt-in `--development` mode to the same runner. Use it only from a
+separate worktree with its own `.poc-state/`; leave the installed Phase 1 service
+on main. Default mode and the legacy payload/label are unchanged. Development
+mode polls only `p2-02-authorized`, never legacy issues. Issue #9 is implementation
+tracking and must not be labelled as an executable task.
+
+The local allowlist currently permits only this repository's `backend-fixture`
+and the normalization task below. Configure existing absolute tool paths in ignored
+`.poc-state/backend-tools.json`; missing tools/base/fixture fail DoR as BLOCKED.
+No package installation, other repository scripts, or issue-supplied commands run:
+
+```json
+{
+  "base_commit": "ec10a85b535758b11cc4338009b49920b527a6b3",
+  "node": "/absolute/path/to/existing/node",
+  "typescript": "/absolute/path/to/existing/typescript/bin/tsc",
+  "eslint": "/absolute/path/to/existing/eslint/bin/eslint.js",
+  "prettier": "/absolute/path/to/existing/prettier/bin/prettier.cjs"
+}
+```
+
+An open owner-created issue with only the `p2-02-authorized` execution label must
+contain exactly this JSON shape. Choose a unique task ID; all other values are
+locally approved constants. Extra fields, other targets, commands, criteria or
+push requests are rejected. The pinned base must equal the locally approved base.
+
+```json
+{
+  "repository": "nishantv-1/expert-ai-agents",
+  "authorization": "P2-02: execute once",
+  "task": "backend-development",
+  "task_id": "p2-02-greeting-smoke-001",
+  "target": "backend-fixture",
+  "base_commit": "ec10a85b535758b11cc4338009b49920b527a6b3",
+  "requirements": ["Trim surrounding whitespace in greeting names; use Guest for empty or blank names."],
+  "acceptance_criteria": ["Preserve internal whitespace and Unicode.", "GET /greet uses normalized names; preserve 404 and 405 behavior."],
+  "checks": ["build", "typecheck", "lint", "prettier", "unit", "integration", "api"],
+  "push": false
+}
+```
+
+Run `python3 scripts/poc_runner.py --development --once --timeout 180` or omit
+`--once` to poll. Existing lock, pause/drain, ledger, API retries and publication
+recovery apply. Authorization is checked before claim and again before Codex.
+Stop the foreground worker with SIGTERM/SIGINT and let its claim drain; do not
+invoke the installed service's launchd control commands from this worktree.
+Issue number and task ID both prevent repeats in the same ledger; owner-authored
+execution markers suppress repeats after local state loss. There is no remote
+atomic claim across concurrent development workers: run one per preserved state.
+
+The runner clones the locally trusted repository at the pinned baseline, removes
+its remote, loads the P2-01 profile plus relevant KB sections, and permits only
+`fixtures/backend/greeting.cjs` to change. Trusted tests/configuration stay outside
+the model's writable clone. The initial fixture intentionally lacks normalization;
+the acceptance checks fail on that baseline until code is developed.
+
+Independent checks are Node syntax (the applicable build check for plain JS),
+TypeScript strict `checkJs`/noEmit, ESLint, Prettier check, 3 unit tests, 1 HTTP
+integration test and 3 API tests. Native macOS sandboxing denies writes and
+external networking during checks; loopback is allowed for ephemeral HTTP tests.
+All seven checks, a scoped diff, a clean retained local commit and hashed logs
+are required for DoD PASS. Missing or changed evidence on restart reports
+uncertainty without executing again. The task timeout covers Codex/check work;
+local Git operations have separate 15-second bounds. Raw tool/model output is not
+published. Retained clones, diffs and check logs are under `.poc-state/`.
+
+No task commit is pushed, merged or deployed. Only an explicitly requested
+implementation feature branch is pushed manually. The fixture uses Node core and
+existing tools, not NestJS/PostgreSQL infrastructure; this is not proof of general
+backend expertise, hostile-code isolation, P2-03 development or production safety.
+Focused tests: `python3 -m unittest discover -s tests -p 'test_backend_tasks.py' -v`.
+Native fixture tests require the local tool configuration and macOS; absent tools
+skip those test cases, but block real execution rather than simulating success.

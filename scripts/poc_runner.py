@@ -18,6 +18,11 @@ import time
 import urllib.error
 import urllib.request
 
+if __package__:
+    from . import backend_tasks
+else:
+    import backend_tasks
+
 REPO = "nishantv-1/expert-ai-agents"
 OWNER = "nishantv-1"
 API = "https://api.github.com"
@@ -213,6 +218,11 @@ def execute(codex, workspace, timeout, lock_fd):
         + EVIDENCE + "Do not modify any other files, use network services, read credentials, "
         "commit, push, or spawn agents. Finish after writing the file."
     )
+    run_codex(codex, workspace, timeout, lock_fd, prompt)
+    return {"exit_code": 0, **verify_deliverable(workspace)}
+
+
+def run_codex(codex, workspace, timeout, lock_fd, prompt):
     # No token in argv, stdin, or environment; raw model output is never logged/published.
     environment = {k: v for k, v in os.environ.items()
                    if not any(word in k.upper() for word in ("TOKEN", "SECRET", "PASSWORD", "API_KEY"))}
@@ -247,7 +257,6 @@ def execute(codex, workspace, timeout, lock_fd):
                 awake.wait()
     if code != 0:
         raise RunnerError(f"Codex exited with code {code}")
-    return {"exit_code": code, **verify_deliverable(workspace)}
 
 
 def verify_deliverable(workspace):
@@ -264,6 +273,8 @@ def verify_deliverable(workspace):
 
 
 def done(record, workspace):
+    if record.get("task_type") == backend_tasks.TASK:
+        return backend_tasks.done(record, workspace)
     if (record.get("dor_passed") is not True or type(record.get("exit_code")) is not int
             or record["exit_code"] != 0 or record.get("tests") != DELIVERABLE_TESTS):
         return False
@@ -274,6 +285,8 @@ def done(record, workspace):
 
 
 def report(record, workspace):
+    if record.get("task_type") == backend_tasks.TASK:
+        return backend_tasks.report(record, workspace)
     verified = record["status"] == "passed" and done(record, workspace)
     status = "uncertain" if record["status"] == "passed" and not verified else record["status"]
     body = (f"{MARKER}\nP1-02 status: **{status}**\n\n"
@@ -298,7 +311,7 @@ def stopping(state_dir, stop_requested=None):
     return (state_dir / "paused").exists() or (stop_requested is not None and stop_requested.is_set())
 
 
-def poll(github, state_dir, codex, timeout, lock_fd, stop_requested=None):
+def poll(github, state_dir, codex, timeout, lock_fd, stop_requested=None, development=False):
     state = load_state(state_dir)
     passed = True
     # Persist ALL interrupted claims before the first API call can fail.
@@ -318,7 +331,9 @@ def poll(github, state_dir, codex, timeout, lock_fd, stop_requested=None):
             github.comment(int(key), report(record, workspace))
             record["reported"] = True
             save_state(state_dir, state)
-    for candidate in github.pages(f"/issues?state=open&labels={LABEL}"):
+    label = backend_tasks.LABEL if development else LABEL
+    for candidate in github.pages(f"/issues?state=open&labels={label}"):
+        is_development = development
         if stopping(state_dir, stop_requested):
             break
         if not repository_issue(candidate) or str(candidate["number"]) in state:
@@ -328,14 +343,34 @@ def poll(github, state_dir, codex, timeout, lock_fd, stop_requested=None):
         issue = github.request("GET", f"/issues/{number}")
         if not repository_issue(issue) or issue["number"] != number:
             continue
-        if not authorized(issue):
-            github.comment(number, f"{ACCEPTANCE_MARKER}\nAcceptance: DoR FAIL; DoD NOT RUN. "
-                           "Owner authorization, an open issue, the authorization label and "
-                           "the exact fixed task JSON are required. No task executed.")
+        body = None
+        rejection = None
+        try:
+            if is_development:
+                body = backend_tasks.payload(issue, ROOT, REPO, OWNER)
+                if body:
+                    backend_tasks.preflight(ROOT, body)
+        except backend_tasks.DevelopmentError as error:
+            body = None
+            rejection = str(error)
+        if (is_development and not body) or (not is_development and not authorized(issue)):
+            if is_development:
+                github.comment(number, f"{ACCEPTANCE_MARKER}\n"
+                               + (rejection or "DoR FAIL: owner authorization and the locally approved development payload required.")
+                               + " DoD NOT RUN. No task executed.")
+            else:
+                github.comment(number, f"{ACCEPTANCE_MARKER}\nAcceptance: DoR FAIL; DoD NOT RUN. "
+                               "Owner authorization, an open issue, the authorization label and "
+                               "the exact fixed task JSON are required. No task executed.")
+            passed = False
+            continue
+        if is_development and any(r.get("task_id") == body["task_id"] for r in state.values()):
+            github.comment(number, f"{ACCEPTANCE_MARKER}\nDoR FAIL; task ID already claimed; no execution.")
             passed = False
             continue
         comments = github.pages(f"/issues/{number}/comments?")
-        if any(MARKER in c.get("body", "") and c.get("user", {}).get("login") == OWNER
+        marker = backend_tasks.MARKER if is_development else MARKER
+        if any(marker in c.get("body", "") and c.get("user", {}).get("login") == OWNER
                for c in comments):
             continue
         workspace = state_dir / "workspaces" / str(number)
@@ -347,22 +382,34 @@ def poll(github, state_dir, codex, timeout, lock_fd, stop_requested=None):
         if stopping(state_dir, stop_requested):
             break
         record = {"status": "running", "reported": False, "dor_passed": True}
+        if is_development:
+            record.update(task_type=backend_tasks.TASK, task_id=body["task_id"], pinned_base=body["base_commit"])
         state[str(number)] = record
         save_state(state_dir, state)  # Durable claim BEFORE publishing or starting Codex.
         started = time.monotonic()
         try:
-            github.comment(number, f"{MARKER}\nP1-02 status: **running**\n\n"
-                           "Acceptance: DoR PASS; DoD PENDING. Fixed task; no issue prose executed.")
-            evidence = execute(codex, workspace, timeout, lock_fd)
+            github.comment(number, f"{marker}\n{'P2-02' if is_development else 'P1-02'} status: **running**\n\n"
+                           + ("Acceptance: DoR PASS; DoD PENDING. Locally approved task scope only." if is_development
+                              else "Acceptance: DoR PASS; DoD PENDING. Fixed task; no issue prose executed."))
+            if is_development:
+                fresh = github.request("GET", f"/issues/{number}")
+                if (not repository_issue(fresh) or fresh["number"] != number
+                        or backend_tasks.payload(fresh, ROOT, REPO, OWNER) != body):
+                    raise RunnerError("Authorization changed before development execution")
+                result = backend_tasks.execute(ROOT, body, workspace, codex, timeout, lock_fd, run_codex)
+                evidence = {"exit_code": 0, "development": result}
+            else:
+                evidence = execute(codex, workspace, timeout, lock_fd)
             if not isinstance(evidence, dict):
                 raise RunnerError("DoD failed: execution evidence missing")
-            record.update({key: evidence.get(key) for key in ("exit_code", "sha256", "tests")})
+            record.update({key: evidence.get(key) for key in
+                           (("exit_code", "development") if is_development else ("exit_code", "sha256", "tests"))})
             if not done(record, workspace):
                 raise RunnerError("DoD failed: deliverable or applicable test evidence missing")
             record["status"] = "passed"
         except subprocess.TimeoutExpired:
             record.update(status="failed", error="Execution timed out; process group terminated.")
-        except RunnerError as error:
+        except (RunnerError, backend_tasks.DevelopmentError) as error:
             record.update(status="failed", error=str(error))
         except (OSError, subprocess.SubprocessError):
             record.update(status="failed", error="Local execution failed; raw output withheld.")
@@ -383,6 +430,7 @@ def main():
     parser.add_argument("--once", action="store_true", help="Poll once and exit")
     parser.add_argument("--interval", type=int, default=30, help="Polling interval in seconds")
     parser.add_argument("--timeout", type=int, default=180, help="Codex timeout in seconds")
+    parser.add_argument("--development", action="store_true", help="Opt in to the locally allowlisted backend fixture")
     args = parser.parse_args()
     if args.interval < 1 or args.timeout < 1:
         parser.error("interval and timeout must be positive")
@@ -407,7 +455,7 @@ def main():
             print("Runner ready: Keychain credential loaded", flush=True)
             while not stopping(ROOT / ".poc-state", stop_requested):
                 try:
-                    passed = poll(github, ROOT / ".poc-state", codex, args.timeout, lock_fd, stop_requested)
+                    passed = poll(github, ROOT / ".poc-state", codex, args.timeout, lock_fd, stop_requested, args.development)
                 except RunnerError as error:
                     print(str(error), flush=True)
                     if args.once:
