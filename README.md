@@ -74,6 +74,28 @@ Only this fixed task is supported. Titles, free-form instructions, comments,
 commands, file paths, branches and model selections from issues never enter the
 Codex prompt. The runner checks the issue creator, owner association, repository,
 label and exact payload, then re-fetches authorization immediately before claiming.
+
+P1-06 enforces the current PoC's Definition of Ready (DoR) using those same checks
+and the existing duplicate/claim checks. It also requires an unused task workspace.
+No new authorization, issue fields or approval step are needed: the fixed task
+already defines its scope, deliverable and applicable tests. Incomplete or
+unauthorized labelled issues in this repository receive `DoR FAIL; DoD NOT RUN`,
+without execution, a ledger claim or echoed issue content. The rejection comment
+does not consume authorization; the owner may correct the issue for a later poll.
+Invalid repository references and pull requests are skipped without comments.
+
+Definition of Done (DoD) requires saved DoR acceptance, Codex exit code 0 and all
+three deliverable tests: only `evidence.txt` outside Git metadata, a regular file
+(not a symlink or FIFO), and exact UTF-8 bytes including the trailing newline.
+The exit code, named passing tests and SHA-256 are saved in the existing ledger.
+The same tests recheck the deliverable before publishing `DoD PASS; 3/3 PASS`,
+including when recovering pending publication. A missing/changed deliverable or
+incomplete evidence produces `DoD UNVERIFIED` and manual review, never a new
+execution. Existing reported ledger entries remain untouched; a legacy pending
+success lacking the new test evidence is reported as uncertain without rewriting
+its historical status. These fixed file checks are the applicable task tests;
+the PoC does not run user-selected commands or generate source-code changes.
+
 Keychain service is `expert-ai-agents-github`, account `nishantv-1`. The credential
 is held in memory for HTTPS requests; it is never put in command arguments, files,
 logs, comments or the Codex environment. Redirects are refused. Raw API error

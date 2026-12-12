@@ -21,6 +21,12 @@ def issue():
             "labels": [{"name": runner.LABEL}], "body": json.dumps(runner.PAYLOAD)}
 
 
+def verified_execution(codex, workspace, timeout, lock):
+    workspace.mkdir(parents=True)
+    (workspace / "evidence.txt").write_bytes(runner.EVIDENCE.encode())
+    return {"exit_code": 0, **runner.verify_deliverable(workspace)}
+
+
 class FakeGitHub:
     def __init__(self):
         self.issue = issue()
@@ -194,19 +200,20 @@ class ExecutionTests(unittest.TestCase):
         return runner.poll(self.github, self.root, "/existing/codex", 1, 0)
 
     def test_execution_and_duplicate_suppression(self):
-        with mock.patch.object(runner, "execute", return_value="digest") as execute:
+        with mock.patch.object(runner, "execute", side_effect=verified_execution) as execute:
             self.poll()
             self.poll()
         execute.assert_called_once()
         state = runner.load_state(self.root)["2"]
         self.assertEqual(state["status"], "passed")
         self.assertTrue(state["reported"])
-        self.assertIn("SHA-256: `digest`", self.github.comments[-1]["body"])
+        self.assertIn(f"SHA-256: `{state['sha256']}`", self.github.comments[-1]["body"])
+        self.assertIn("DoD PASS", self.github.comments[-1]["body"])
 
     def test_claim_is_durable_before_execution(self):
         def execute(*args):
             self.assertEqual(runner.load_state(self.root)["2"]["status"], "running")
-            return "digest"
+            return verified_execution(*args)
         with mock.patch.object(runner, "execute", side_effect=execute):
             self.poll()
 
@@ -228,7 +235,7 @@ class ExecutionTests(unittest.TestCase):
 
     def test_failed_publication_retries_report_without_execution(self):
         self.github.fail_result = True
-        with mock.patch.object(runner, "execute", return_value="digest") as execute:
+        with mock.patch.object(runner, "execute", side_effect=verified_execution) as execute:
             with self.assertRaises(runner.RunnerError):
                 self.poll()
             self.github.fail_result = False
@@ -298,12 +305,13 @@ class ExecutionTests(unittest.TestCase):
         self.assertNotIn("**passed**", self.github.comments[-1]["body"])
 
     def test_saved_verified_outcome_survives_restart_without_execution(self):
-        runner.save_state(self.root, {"2": {"status": "passed", "reported": False, "sha256": "saved-digest"}})
+        evidence = verified_execution(None, self.root / "workspaces/2", 1, 0)
+        runner.save_state(self.root, {"2": {"status": "passed", "reported": False, "dor_passed": True, **evidence}})
         with mock.patch.object(runner, "execute") as execute:
             self.assertTrue(self.poll())
             self.poll()
             execute.assert_not_called()
-        self.assertIn("saved-digest", self.github.comments[-1]["body"])
+        self.assertIn(evidence["sha256"], self.github.comments[-1]["body"])
         self.assertEqual(len(self.github.comments), 1)
 
     def test_timeout_is_published_and_not_retried(self):
@@ -347,7 +355,9 @@ class ExecutionTests(unittest.TestCase):
         with runner.workspace_lock(self.root) as lock:
             with mock.patch.dict(os.environ, {"GITHUB_TOKEN": "SECRET_TOKEN"}):
                 digest = runner.execute(self.fake_codex(code), self.root / "workspace", 5, lock)
-        self.assertEqual(digest, hashlib.sha256(runner.EVIDENCE.encode()).hexdigest())
+        self.assertEqual(digest["sha256"], hashlib.sha256(runner.EVIDENCE.encode()).hexdigest())
+        self.assertEqual(digest["tests"], runner.DELIVERABLE_TESTS)
+        self.assertEqual(digest["exit_code"], 0)
 
     def test_extra_file_and_symlink_are_rejected(self):
         for payload in [

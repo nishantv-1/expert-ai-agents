@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 import shutil
 import signal
+import stat
 import subprocess
 import threading
 import time
@@ -22,6 +23,7 @@ OWNER = "nishantv-1"
 API = "https://api.github.com"
 LABEL = "p1-02-authorized"
 MARKER = "<!-- p1-02-execution:v1 -->"
+ACCEPTANCE_MARKER = "<!-- p1-06-acceptance:v1 -->"
 ROOT = Path(__file__).resolve().parents[1]
 PAYLOAD = {
     "repository": REPO,
@@ -29,6 +31,7 @@ PAYLOAD = {
     "task": "write-poc-evidence",
 }
 EVIDENCE = "ChatGPT → GitHub → Codex: AUTOMATIC PASS\n"
+DELIVERABLE_TESTS = ["file inventory", "regular file", "exact UTF-8 bytes"]
 MAX_API_RETRIES = 2
 TRANSIENT_HTTP_CODES = {408, 429, 500, 502, 503, 504}
 UNCERTAIN_OUTCOME = (
@@ -128,23 +131,31 @@ class GitHub:
                 time.sleep(2 ** attempt)
 
 
-def authorized(issue):
-    """Fail closed: exact schema, owner, label, repo, open issue, no PRs."""
+def repository_issue(issue):
     if not isinstance(issue, dict):
         return False
     number = issue.get("number")
+    return (type(number) is int and number > 0
+            and issue.get("repository_url") == API + "/repos/" + REPO
+            and issue.get("html_url") == f"https://github.com/{REPO}/issues/{number}"
+            and "pull_request" not in issue)
+
+
+def authorized(issue):
+    """Fail closed: exact schema, owner, label, repo, open issue, no PRs."""
+    if not repository_issue(issue):
+        return False
     try:
         body = json.loads(issue.get("body") or "")
     except (ValueError, TypeError):
         return False
     return (
-        type(number) is int and number > 0
-        and issue.get("repository_url") == API + "/repos/" + REPO
-        and issue.get("html_url") == f"https://github.com/{REPO}/issues/{number}"
-        and issue.get("state") == "open" and "pull_request" not in issue
-        and issue.get("user", {}).get("login") == OWNER
+        issue.get("state") == "open"
+        and isinstance(issue.get("user"), dict)
+        and issue["user"].get("login") == OWNER
         and issue.get("author_association") == "OWNER"
-        and LABEL in [label.get("name") for label in issue.get("labels", [])]
+        and isinstance(issue.get("labels"), list)
+        and LABEL in [label.get("name") for label in issue["labels"] if isinstance(label, dict)]
         and body == PAYLOAD
     )
 
@@ -236,25 +247,50 @@ def execute(codex, workspace, timeout, lock_fd):
                 awake.wait()
     if code != 0:
         raise RunnerError(f"Codex exited with code {code}")
+    return {"exit_code": code, **verify_deliverable(workspace)}
+
+
+def verify_deliverable(workspace):
+    """The fixed PoC's applicable tests; no issue-supplied test commands."""
     files = [p.relative_to(workspace).as_posix() for p in workspace.rglob("*")
              if ".git" not in p.relative_to(workspace).parts]
     artifact = workspace / "evidence.txt"
-    if files != ["evidence.txt"] or artifact.is_symlink() or artifact.read_bytes() != EVIDENCE.encode():
+    if files != ["evidence.txt"] or not stat.S_ISREG(artifact.lstat().st_mode):
         raise RunnerError("Artifact verification failed")
-    return hashlib.sha256(artifact.read_bytes()).hexdigest()
+    content = artifact.read_bytes()
+    if content != EVIDENCE.encode():
+        raise RunnerError("Artifact verification failed")
+    return {"sha256": hashlib.sha256(content).hexdigest(), "tests": list(DELIVERABLE_TESTS)}
 
 
-def report(record):
-    body = (f"{MARKER}\nP1-02 status: **{record['status']}**\n\n"
+def done(record, workspace):
+    if (record.get("dor_passed") is not True or type(record.get("exit_code")) is not int
+            or record["exit_code"] != 0 or record.get("tests") != DELIVERABLE_TESTS):
+        return False
+    try:
+        return record.get("sha256") == verify_deliverable(workspace)["sha256"]
+    except (OSError, RunnerError):
+        return False
+
+
+def report(record, workspace):
+    verified = record["status"] == "passed" and done(record, workspace)
+    status = "uncertain" if record["status"] == "passed" and not verified else record["status"]
+    body = (f"{MARKER}\nP1-02 status: **{status}**\n\n"
             f"Duration: {record.get('duration_seconds', 0):.2f} seconds.\n\n")
-    if record["status"] == "passed":
-        body += ("Verification: Codex exit 0; only `evidence.txt` exists outside Git metadata; "
+    if verified:
+        body += ("Acceptance: DoR PASS; DoD PASS. Applicable tests: 3/3 PASS "
+                 "(file inventory, regular file, exact UTF-8 bytes).\n\n"
+                 "Verification: Codex exit 0; only `evidence.txt` exists outside Git metadata; "
                  "file is not a symlink; exact UTF-8 bytes and trailing newline checked.\n\n"
                  f"```text\n{EVIDENCE}```\nSHA-256: `{record['sha256']}`\n")
-    elif record["status"] == "interrupted":
-        body += UNCERTAIN_OUTCOME
+    elif status == "uncertain":
+        body += ("Acceptance: DoD UNVERIFIED; deliverable or execution/test evidence missing or changed. "
+                 "No success claimed; automatic retry disabled. Manual review required.")
+    elif status == "interrupted":
+        body += "Acceptance: DoD UNVERIFIED; no success claimed. " + UNCERTAIN_OUTCOME
     else:
-        body += record.get("error", "Local execution failed; raw output withheld.")
+        body += "Acceptance: DoD FAIL. " + record.get("error", "Local execution failed; raw output withheld.")
     return body
 
 
@@ -276,35 +312,53 @@ def poll(github, state_dir, codex, timeout, lock_fd, stop_requested=None):
     # Recover reporting after a crash/API outage without ever re-executing a task.
     for key, record in state.items():
         if not record.get("reported"):
-            if record["status"] == "interrupted":
+            workspace = state_dir / "workspaces" / key
+            if record["status"] == "interrupted" or (record["status"] == "passed" and not done(record, workspace)):
                 passed = False
-            github.comment(int(key), report(record))
+            github.comment(int(key), report(record, workspace))
             record["reported"] = True
             save_state(state_dir, state)
     for candidate in github.pages(f"/issues?state=open&labels={LABEL}"):
         if stopping(state_dir, stop_requested):
             break
-        if not authorized(candidate) or str(candidate["number"]) in state:
+        if not repository_issue(candidate) or str(candidate["number"]) in state:
             continue
         number = candidate["number"]
         # Re-fetch immediately before claiming: labels/body may have changed since listing.
         issue = github.request("GET", f"/issues/{number}")
+        if not repository_issue(issue) or issue["number"] != number:
+            continue
         if not authorized(issue):
+            github.comment(number, f"{ACCEPTANCE_MARKER}\nAcceptance: DoR FAIL; DoD NOT RUN. "
+                           "Owner authorization, an open issue, the authorization label and "
+                           "the exact fixed task JSON are required. No task executed.")
+            passed = False
             continue
         comments = github.pages(f"/issues/{number}/comments?")
         if any(MARKER in c.get("body", "") and c.get("user", {}).get("login") == OWNER
                for c in comments):
             continue
+        workspace = state_dir / "workspaces" / str(number)
+        if workspace.exists() or workspace.is_symlink():
+            github.comment(number, f"{ACCEPTANCE_MARKER}\nAcceptance: DoR FAIL; DoD NOT RUN. "
+                           "Task workspace already exists; automatic reuse is forbidden. No task executed.")
+            passed = False
+            continue
         if stopping(state_dir, stop_requested):
             break
-        record = {"status": "running", "reported": False}
+        record = {"status": "running", "reported": False, "dor_passed": True}
         state[str(number)] = record
         save_state(state_dir, state)  # Durable claim BEFORE publishing or starting Codex.
         started = time.monotonic()
         try:
             github.comment(number, f"{MARKER}\nP1-02 status: **running**\n\n"
-                           "Authorization validated. Fixed task; no issue prose executed.")
-            record["sha256"] = execute(codex, state_dir / "workspaces" / str(number), timeout, lock_fd)
+                           "Acceptance: DoR PASS; DoD PENDING. Fixed task; no issue prose executed.")
+            evidence = execute(codex, workspace, timeout, lock_fd)
+            if not isinstance(evidence, dict):
+                raise RunnerError("DoD failed: execution evidence missing")
+            record.update({key: evidence.get(key) for key in ("exit_code", "sha256", "tests")})
+            if not done(record, workspace):
+                raise RunnerError("DoD failed: deliverable or applicable test evidence missing")
             record["status"] = "passed"
         except subprocess.TimeoutExpired:
             record.update(status="failed", error="Execution timed out; process group terminated.")
@@ -315,10 +369,12 @@ def poll(github, state_dir, codex, timeout, lock_fd, stop_requested=None):
         record["duration_seconds"] = round(time.monotonic() - started, 2)
         passed = passed and record["status"] == "passed"
         save_state(state_dir, state)
-        github.comment(number, report(record))
+        if record["status"] == "passed" and not done(record, workspace):
+            passed = False
+        github.comment(number, report(record, state_dir / "workspaces" / str(number)))
         record["reported"] = True
         save_state(state_dir, state)
-        print(f"Issue #{number}: {record['status']} ({record['duration_seconds']:.2f}s)", flush=True)
+        print(f"Issue #{number}: result published ({record['duration_seconds']:.2f}s)", flush=True)
     return passed
 
 

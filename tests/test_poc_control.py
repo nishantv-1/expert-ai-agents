@@ -160,13 +160,13 @@ class RunnerControlTests(unittest.TestCase):
     def test_sigterm_drains_active_task_and_saves_outcome_before_exit(self):
         code = (
             "import sys, time\nfrom pathlib import Path\nsys.path.insert(0, 'tests')\n"
-            "from test_poc_runner import FakeGitHub\nfrom scripts import poc_runner as r\n"
+            "from test_poc_runner import FakeGitHub, verified_execution\nfrom scripts import poc_runner as r\n"
             f"r.ROOT = Path({str(self.root)!r})\n"
             "r.subprocess.check_output = lambda *a, **k: b'git@github-personal:nishantv-1/expert-ai-agents.git'\n"
             "r.shutil.which = lambda *a: '/existing/codex'\n"
             "r.keychain_token = lambda: 'SIMULATED_SECRET'\nr.GitHub = lambda token: FakeGitHub()\n"
             "def execute(*args):\n"
-            "    (r.ROOT / 'started').touch()\n    time.sleep(1)\n    return 'verified-digest'\n"
+            "    (r.ROOT / 'started').touch()\n    time.sleep(1)\n    return verified_execution(*args)\n"
             "r.execute = execute\nsys.argv = ['runner', '--interval', '1']\nsys.exit(r.main())\n"
         )
         process = subprocess.Popen([sys.executable, "-c", code], cwd=runner.ROOT,
@@ -186,7 +186,7 @@ class RunnerControlTests(unittest.TestCase):
         state = runner.load_state(self.root / ".poc-state")["2"]
         self.assertEqual(state["status"], "passed")
         self.assertTrue(state["reported"])
-        self.assertEqual(state["sha256"], "verified-digest")
+        self.assertTrue(runner.done(state, self.root / ".poc-state/workspaces/2"))
 
 
 if __name__ == "__main__":

@@ -1,5 +1,45 @@
 # Knowledge Base
 
+## P1-06 DoR and DoD — 2026-12-12
+
+- Reused owner/repository/label/exact-payload authorization, durable claims,
+  duplicate prevention and fixed artifact checks. No new task fields or approval
+  layer. An unused workspace is now checked before claiming, rather than failing
+  execution after a claim has already been consumed.
+- **Incomplete tasks were silently skipped:** labelled repository issues now
+  receive a static DoR rejection without execution or a ledger claim. Rejection
+  uses a separate acceptance marker, so correcting the issue can enable execution.
+  Existing comment reconciliation suppresses identical repeated rejection posts.
+  Raw issue content is not echoed. Malformed owner/label metadata fails closed.
+- **A saved success/hash could be republished without applicable test evidence:**
+  new results persist DoR acceptance, exit code, SHA-256 and the three named tests.
+  Publication rechecks the deliverable and evidence, including after restart.
+  Missing evidence or changed artifacts are reported as uncertain, without rerun.
+  Existing reported history remains unchanged; legacy pending results without
+  explicit evidence are not republished as verified successes.
+- **A FIFO could block artifact verification despite a successful CLI exit:**
+  require a regular file before reading. Exact content and its hash now use one
+  byte snapshot. A bounded real-process regression proves FIFO rejection without
+  waiting on a read.
+- Focused verification: all 53 tests passed, including earlier API/recovery/control
+  regressions, incomplete/unauthorized issues, correction after rejection, occupied
+  workspaces, missing test evidence, lost/changed artifacts, FIFO/symlink rejection,
+  legacy ledger preservation and pending-publication recovery.
+- Stopped and drained the runner before switching from P1-05. Before live
+  verification/resume, both the original ledger and installed LaunchAgent plist
+  remained byte-for-byte unchanged. No launchd configuration changes are required.
+- Live [issue #6](https://github.com/nishantv-1/expert-ai-agents/issues/6) first
+  omitted authorization. The resumed service published
+  [DoR FAIL; DoD NOT RUN](https://github.com/nishantv-1/expert-ai-agents/issues/6#issuecomment-7650378526)
+  with no ledger claim or workspace created. After the owner corrected the body,
+  the same issue executed once and published
+  [DoR PASS; DoD PASS; 3/3 applicable tests](https://github.com/nishantv-1/expert-ai-agents/issues/6#issuecomment-7650390320)
+  in **17.01 seconds**. Named tests and SHA-256 were saved in the existing ledger.
+- A further 35-second polling window left the ledger bytes, artifact timestamp
+  and three acceptance/execution comments unchanged. All pre-existing ledger
+  records remained equal to the baseline; the installed launchd plist hash was
+  unchanged. The runner is resumed with its existing login startup configuration.
+
 ## P1-05 automatic startup and controls — 2026-12-12
 
 - **Default SIGTERM could bypass cleanup and outcome persistence:** SIGTERM/SIGINT
