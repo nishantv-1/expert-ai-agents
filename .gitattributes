@@ -1,0 +1,2 @@
+# Unified patches contain blank context lines prefixed by one significant space.
+evidence/p2-04/*/change.diff whitespace=-blank-at-eol

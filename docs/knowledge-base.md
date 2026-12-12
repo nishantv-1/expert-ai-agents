@@ -1,3 +1,16 @@
+## P2-04 stored patch whitespace — 2026-12-12 (VERIFIED)
+
+- Incident: final branch whitespace inspection flagged seven lines in six stored
+  `change.diff` evidence files; each was a valid blank unified-diff context line.
+- Root cause: Git inspected raw patch data as source, treating the required context
+  prefix space as trailing whitespace. The underlying six source diffs were clean.
+- Failed attempt: ordinary branch `git diff --check` flags valid stored context.
+- Fix: `.gitattributes` disables only `blank-at-eol` checking for this benchmark's
+  raw `change.diff` artifacts. Patch bytes/hashes are preserved; source and all
+  other files retain normal whitespace checks.
+- Verification: complete base-to-feature diff check passes with that attribute;
+  all six local solution scope/diff checks and retained patch hashes still pass.
+
 ## P2-04 formatter recovery — 2026-12-12 (VERIFIED)
 
 - Incident: matched R06's initial formatter command exited 1, before host checks.
