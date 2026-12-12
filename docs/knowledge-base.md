@@ -1,3 +1,19 @@
+## P2-05 retained TAP diagnostic whitespace — 2026-12-12 (VERIFIED)
+
+- Incident: branch whitespace inspection flagged indented blank lines emitted by
+  Node's assertion diagnostics in the deliberately failing baseline logs. The
+  successful generated source and its independent whitespace check were clean.
+- Root cause: raw TAP logs were treated as source text, analogous to P2-04's
+  preserved unified-patch context. Stripping whitespace would alter raw evidence.
+- Failed attempt: normal `git diff --check` on verbatim failure logs flagged them;
+  an earlier shell sequence continued to the local commit despite that nonzero
+  check. Nothing was pushed during this correction.
+- Fix: a narrow `.gitattributes` rule disables only blank-at-eol for P2-05 raw
+  `.log` artifacts; retain original bytes/hashes. Keep normal source checks and
+  use fail-fast shell sequencing for dependent verification/commit steps.
+- Verification: the entire base-to-feature diff check passes with the raw-data
+  attribute; source and hashed KB evidence remain unchanged.
+
 ## KB-ASYNC-001 — verified async ownership learning (2026-12-12)
 
 Canonical reusable record: [learning-records.json](learning-records.json), ID

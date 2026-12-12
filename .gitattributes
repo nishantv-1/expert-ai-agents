@@ -2,3 +2,5 @@
 evidence/p2-04/*/change.diff whitespace=-blank-at-eol
 
 evidence/p2-05/*/change.diff whitespace=-blank-at-eol
+# Preserve Node TAP failure diagnostics verbatim, including indented blank lines.
+evidence/p2-05/**/*.log whitespace=-blank-at-eol
