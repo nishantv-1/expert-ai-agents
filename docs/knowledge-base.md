@@ -1,5 +1,63 @@
 # Knowledge Base
 
+## P1-05 automatic startup and controls — 2026-12-12
+
+- **Default SIGTERM could bypass cleanup and outcome persistence:** SIGTERM/SIGINT
+  now request a drain. The runner completes its existing claim, verifies and saves
+  the result, attempts publication and exits normally. Pause checks before claims
+  prevent more tasks from starting. A persistent pause marker is fsynced before the
+  control command signals the service. A real subprocess regression verifies that
+  SIGTERM during execution still saves a reported, verified outcome.
+- **Automatic restarts could undo an intentional stop:** the dedicated LaunchAgent
+  uses `KeepAlive.SuccessfulExit=False`; a graceful stop exits zero. The pause marker
+  also makes `RunAtLoad` exit without execution after login/reload. Resume refuses
+  to force-restart a draining process. No ledger entries are removed by controls.
+- **Login services do not inherit an interactive shell's executable PATH:** install
+  the absolute Python/script paths and the existing Codex directory explicitly in
+  this agent's plist. No model override or credential is embedded. Refresh paths
+  with stop/start after an installed executable changes.
+- **A service-wide sleep assertion would keep an idle Mac awake:** caffeinate now
+  follows only the active Codex PID and is cleaned up with execution. If caffeinate
+  cannot start, Codex is terminated and the normal failure path retains its claim.
+  The native PID-bound assertion also ends if Codex exits after a runner crash.
+- **Live resume timed out despite eventual native startup:** the first reload/resume
+  check hit the control's 15-second timeout. Native kickstart can wait for this
+  agent's 30-second restart throttle. Its timeout is now 45 seconds; subsequent
+  native resume succeeded, with a focused regression covering that timeout.
+- **A launchd PID appeared before the runner acquired its lock:** an immediate
+  foreground verification invocation won the lock, and the service correctly
+  rejected itself rather than running concurrently. The verification now waits
+  for service lock acquisition before testing the competing runner. A PID alone
+  remains process status, not a readiness/API-health guarantee.
+
+Live Mac verification:
+
+- Dedicated service: `gui/501/com.nishantv.expert-ai-agents`, installed only at
+  `~/Library/LaunchAgents/com.nishantv.expert-ai-agents.plist`; `plutil -lint` passed.
+  Bootstrap exercised native `RunAtLoad`. No logout/login was forced.
+- The launchd process logged Keychain readiness and automatically polled and
+  executed [issue #5](https://github.com/nishantv-1/expert-ai-agents/issues/5), using
+  the existing Codex executable/model configuration. No CLI invocation by the
+  verification process executed this task.
+- Observed caffeinate PID 15893 holding `PreventUserIdleSystemSleep` while the
+  service's Codex task was active. Stop was requested during that execution.
+- Result: **passed**, **13.55 seconds**; saved and published before a clean stop.
+  [Published evidence](https://github.com/nishantv-1/expert-ai-agents/issues/5#issuecomment-7650101625).
+  The caffeinate process exited after task completion.
+
+- Reloaded only this paused LaunchAgent to exercise its login `RunAtLoad` path:
+  it exited without execution, retained the pause and preserved the exact ledger.
+- Resume succeeded, then a competing foreground runner exited with
+  `Another runner is active`. After a full 35-second observation window, ledger
+  bytes, artifact modification time and the two issue comments were unchanged.
+  No caffeinate child existed during idle polling. The service was left resumed
+  with startup enabled.
+- `python3 -m unittest discover -s tests -v`: **41 tests passed**, including prior
+  execution/recovery/API regressions, SIGTERM draining in a real local subprocess,
+  pause/claim checks, idempotent controls and caffeinate launch-failure cleanup.
+  Python compilation and whitespace checks passed. Credentials were not logged;
+  no new dependency, controller or database was introduced.
+
 ## P1-04 restart recovery — 2026-12-12
 
 - **API outage blocked recovery of later interrupted claims:** recovery previously

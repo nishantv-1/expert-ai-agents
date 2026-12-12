@@ -12,6 +12,7 @@ from pathlib import Path
 import shutil
 import signal
 import subprocess
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -209,7 +210,13 @@ def execute(codex, workspace, timeout, lock_fd):
     process = subprocess.Popen(command, stdin=subprocess.DEVNULL,
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                                env=environment, start_new_session=True, pass_fds=(lock_fd,))
+    awake = None
     try:
+        awake = subprocess.Popen(
+            ["/usr/bin/caffeinate", "-i", "-w", str(process.pid)],
+            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            env=environment,
+        )
         code = process.wait(timeout=timeout)
     finally:
         # Also clean up background descendants after a normal exit; never leave
@@ -219,6 +226,14 @@ def execute(codex, workspace, timeout, lock_fd):
         except ProcessLookupError:
             pass
         process.wait()
+        if awake is not None:
+            if awake.poll() is None:
+                awake.terminate()
+            try:
+                awake.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                awake.kill()
+                awake.wait()
     if code != 0:
         raise RunnerError(f"Codex exited with code {code}")
     files = [p.relative_to(workspace).as_posix() for p in workspace.rglob("*")
@@ -243,7 +258,11 @@ def report(record):
     return body
 
 
-def poll(github, state_dir, codex, timeout, lock_fd):
+def stopping(state_dir, stop_requested=None):
+    return (state_dir / "paused").exists() or (stop_requested is not None and stop_requested.is_set())
+
+
+def poll(github, state_dir, codex, timeout, lock_fd, stop_requested=None):
     state = load_state(state_dir)
     passed = True
     # Persist ALL interrupted claims before the first API call can fail.
@@ -263,6 +282,8 @@ def poll(github, state_dir, codex, timeout, lock_fd):
             record["reported"] = True
             save_state(state_dir, state)
     for candidate in github.pages(f"/issues?state=open&labels={LABEL}"):
+        if stopping(state_dir, stop_requested):
+            break
         if not authorized(candidate) or str(candidate["number"]) in state:
             continue
         number = candidate["number"]
@@ -274,6 +295,8 @@ def poll(github, state_dir, codex, timeout, lock_fd):
         if any(MARKER in c.get("body", "") and c.get("user", {}).get("login") == OWNER
                for c in comments):
             continue
+        if stopping(state_dir, stop_requested):
+            break
         record = {"status": "running", "reported": False}
         state[str(number)] = record
         save_state(state_dir, state)  # Durable claim BEFORE publishing or starting Codex.
@@ -307,6 +330,9 @@ def main():
     args = parser.parse_args()
     if args.interval < 1 or args.timeout < 1:
         parser.error("interval and timeout must be positive")
+    stop_requested = threading.Event()
+    previous_handlers = {sig: signal.signal(sig, lambda *_: stop_requested.set())
+                         for sig in (signal.SIGTERM, signal.SIGINT)}
     try:
         # Fixed root and origin: no flags permitting another repo or state location.
         remote = subprocess.check_output(["git", "-C", str(ROOT), "remote", "get-url", "origin"],
@@ -318,17 +344,23 @@ def main():
         if not codex:
             raise RunnerError("Existing Codex executable not found")
         with workspace_lock(ROOT / ".poc-state") as lock_fd:
+            if stopping(ROOT / ".poc-state", stop_requested):
+                print("Runner paused; execution ledger retained", flush=True)
+                return 0
             github = GitHub(keychain_token())
-            while True:
+            print("Runner ready: Keychain credential loaded", flush=True)
+            while not stopping(ROOT / ".poc-state", stop_requested):
                 try:
-                    passed = poll(github, ROOT / ".poc-state", codex, args.timeout, lock_fd)
+                    passed = poll(github, ROOT / ".poc-state", codex, args.timeout, lock_fd, stop_requested)
                 except RunnerError as error:
                     print(str(error), flush=True)
                     if args.once:
                         return 1
                 if args.once:
                     return 0 if passed else 1
-                time.sleep(args.interval)
+                stop_requested.wait(args.interval)
+            print("Runner stopped safely; execution ledger retained", flush=True)
+            return 0
     except RunnerError as error:
         print(str(error), flush=True)
         return 1
@@ -337,6 +369,9 @@ def main():
         return 1
     except KeyboardInterrupt:
         return 130
+    finally:
+        for sig, handler in previous_handlers.items():
+            signal.signal(sig, handler)
 
 
 if __name__ == "__main__":

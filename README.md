@@ -13,6 +13,51 @@ python3 scripts/poc_runner.py --once
 python3 scripts/poc_runner.py --interval 30 --timeout 180
 ```
 
+P1-05 provides native macOS login startup and four controls:
+
+```sh
+python3 scripts/poc_control.py start
+python3 scripts/poc_control.py stop
+python3 scripts/poc_control.py resume
+python3 scripts/poc_control.py status
+```
+
+`start` installs/enables only
+`~/Library/LaunchAgents/com.nishantv.expert-ai-agents.plist` and starts the existing
+runner. `RunAtLoad` starts it at user login; launchd restarts failed processes with
+a 30-second throttle. It uses absolute Python/script paths and a dedicated PATH
+containing the installed Codex executable, with its existing model configuration.
+No credentials are stored in the plist. The exact generated plist is also available
+for inspection inside ignored `.poc-state/`. The launchd keys are described in
+[Apple's plist reference](https://github.com/apple-oss-distributions/launchd/blob/main/man/launchd.plist.5).
+
+`stop` saves `.poc-state/paused` before signaling the runner. It stops accepting
+new tasks and lets an already claimed task finish, verify, save its result and
+attempt publication before exiting. This is asynchronous: use `status` to see
+`stopping` become `stopped`. It can take the task timeout plus API calls to drain.
+The ledger is never deleted. The pause persists across login and a manual
+invocation of the runner also respects it. `resume` clears the pause and starts
+polling; it refuses while a previous stop is still draining. `start` also resumes
+a stopped runner and is idempotent while it is already running. Neither command
+uses a force-restart. Stop before switching branches or updating the installed
+Python/Codex executable, then run `start` to refresh paths.
+An immediate resume can wait for launchd's 30-second restart throttle; the control
+allows 45 seconds for kickstart. Startup acknowledgement precedes Python's lock
+acquisition and Keychain readiness; consult the safe readiness log after startup.
+
+Caffeinate (`-i -w <Codex PID>`) prevents idle system sleep only while Codex is
+executing. It is released on completion, failure or timeout, and follows Codex's
+exit even if the runner crashes. Idle polling does not hold an assertion. This
+does not override a closed laptop lid, forced sleep, logout or power loss; forced
+termination still uses P1-04's uncertain-outcome recovery without re-execution.
+SIGTERM/SIGINT request a graceful drain; the `stop` command also persists the pause.
+
+`status` reports launchd's loaded state, PID, pause state and ledger statuses;
+a PID indicates a process, not API health. Safe logs are in
+`.poc-state/runner.log` and `.poc-state/runner-error.log`. The readiness line confirms
+Keychain retrieval. The service runs as the logged-in user and needs their login
+Keychain unlocked. Logs are local and not automatically rotated in this PoC.
+
 To authorize a task, `nishantv-1` must create an open **issue** in
 `nishantv-1/expert-ai-agents`, apply the `p1-02-authorized` label, and set the
 entire issue body to this JSON (no Markdown fence or additional keys):
@@ -69,7 +114,7 @@ after posting but before saving is reconciled against owner-authored comments.
 GitHub read visibility delays can still duplicate a status comment; execution is
 never repeated while the ledger is retained. Authorization is a snapshot, not continuous
 revocation. No arbitrary coding tasks, untrusted repository code, automatic
-task retries, remote atomic claims, launchd, dependencies or dashboards. Sandbox and
+task retries, remote atomic claims, dependencies or dashboards. Sandbox and
 fixed prompts are not a general adversarial-code isolation boundary. Polling
 supports up to 10,000 issues/comments per query, then fails closed. API operations
 have a 20-second timeout; Keychain and Git initialization have 10-second timeouts.
