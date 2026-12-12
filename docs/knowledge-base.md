@@ -554,3 +554,12 @@ Live Mac verification:
   termination, plus simulated API outages, revoked authorization and crash recovery.
 - Runtime ledger and generated workspace remain local in ignored `.poc-state/`;
   no credentials or raw CLI logs are retained in repository artifacts.
+
+
+## P3-00 GitHub-first orchestration bootstrap — 2026-12-12
+
+- **CLI discovery:** interactive shell returned command not found for Codex; existing VS Code extension binaries 0.177.1 and 0.177.3 printed versions using absolute paths. Existing LaunchAgent PATH and PID 11377 were preserved (owner terminal evidence, issue #17). Version-specific paths remain brittle; generic execution must resolve a trusted executable.
+- **Repository creation:** existing Keychain credential authenticated as owner but creation returned HTTP 403; three approved alternatives unavailable. Owner manually created the dedicated private repository without broadening PAT permissions. Connector verified private visibility and owner. Do not register personal Mac runners against public repositories.
+- **Runner initialization:** run.sh failed with Not configured before config.sh. Owner completed repository-scoped registration with dedicated label orchestrator-poc; runner 2.338.2 connected. Actual host smoke workflow passed all 3 steps: https://github.com/nishantv-1/ai-orchestrator/actions/runs/48992169889. The reported package checksum OK was not independently verifiable because the displayed hash was masked.
+- **Issue-driven execution:** fixed authorized task #1 triggered actual Codex execution, exact-content comparison and bot publication. Original attempt 1 passed all four steps; https://github.com/nishantv-1/ai-orchestrator/issues/1#issuecomment-7655006416. A deliberate rerun was skipped (attempt 2), so latest overall run conclusion is skipped, not a regression of original success. Unauthorized title control skipped: https://github.com/nishantv-1/ai-orchestrator/actions/runs/48995642982.
+- **Remaining engineering limits:** current atomic claim is in RUNNER_TEMP and cannot guarantee durable restart protection; reuse existing persistent ledger and recovery logic before real tasks. Synthetic recovery test is not actual interrupted Codex recovery. No generic product execution, permanent service or teardown acceptance yet. Tracking: https://github.com/nishantv-1/expert-ai-agents/issues/17.
