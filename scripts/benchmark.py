@@ -43,13 +43,16 @@ def permission_options(workspace, cfg):
                   str(Path.home() / '.aws'): 'deny', str(Path.home() / 'Library/Keychains'): 'deny',
                   str(Path.home() / '.config/gh'): 'deny', str(workspace): 'read',
                   str(workspace / 'apps/books/src'): 'write', str(home / 'tmp'): 'write',
-                  cfg['modules']: 'read', str(ROOT / 'acceptance/books'): 'read'}
+                  cfg['modules']: 'read', str(cfg.get('acceptance', ROOT / 'acceptance/books')): 'read'}
+    if cfg.get('baseline_build'):
+        filesystem[str(cfg['baseline_build'])] = 'read'
     table = '{' + ', '.join(json.dumps(k) + ' = ' + json.dumps(v) for k, v in filesystem.items()) + '}'
     return ['-c', 'permissions.benchmark.filesystem=' + table,
             '-c', 'permissions.benchmark.network.enabled=false']
 
 
 def probe(workspace, cfg, log=None):
+    acceptance = Path(cfg.get('acceptance', ROOT / 'acceptance/books'))
     home = workspace.parent / 'codex-home'
     (home / 'tmp').mkdir(parents=True, exist_ok=True)
     (workspace / 'apps/books/src').mkdir(parents=True, exist_ok=True)
@@ -60,12 +63,13 @@ def probe(workspace, cfg, log=None):
     sibling.mkdir(parents=True, exist_ok=True)
     (sibling / 'secret').write_text('previous result')
     denied.append(sibling / 'secret')
+    denied.extend(Path(p) for p in cfg.get('denied_paths', []))
     program = 'const fs=require("node:fs"); const assert=require("node:assert/strict");\n'
     program += 'fs.writeFileSync("apps/books/src/probe","ok");fs.unlinkSync("apps/books/src/probe");\n'
-    program += f'assert.ok(fs.readFileSync({json.dumps(str(ROOT / "acceptance/books/checks.cjs"))}));\n'
+    program += f'assert.ok(fs.readFileSync({json.dumps(str(acceptance / "checks.cjs"))}));\n'
     for path in denied:
         program += f'assert.throws(()=>fs.readFileSync({json.dumps(str(path))}),e=>e.code==="EPERM");\n'
-    for path in [ROOT / 'acceptance/books/.probe-write', workspace / 'AGENTS.md']:
+    for path in [acceptance / '.probe-write', workspace / 'AGENTS.md']:
         program += f'assert.throws(()=>fs.writeFileSync({json.dumps(str(path))},"forbidden"),e=>e.code==="EPERM");\n'
     # Actual external connect must fail; this never invokes the model.
     program += 'const net=require("node:net");const s=net.connect({host:"1.1.1.1",port:443});s.on("connect",()=>process.exit(1));s.on("error",()=>process.exit(0));setTimeout(()=>process.exit(2),3000);'
@@ -79,17 +83,17 @@ def probe(workspace, cfg, log=None):
             'prior_worktrees_kb_profile_other_runs_history_denied': True, 'external_network_denied': True}
 
 
-def snapshot(workspace, starter):
+def snapshot(workspace, starter, *, subtree='apps/books', instructions=None):
     workspace.mkdir(parents=True)  # refuse reuse, including interrupted tasks
-    names = base.git(ROOT, 'ls-tree', '-r', '--name-only', starter, '--', 'apps/books').splitlines()
+    names = base.git(ROOT, 'ls-tree', '-r', '--name-only', starter, '--', subtree).splitlines()
     hashes = {}
     for name in names:
         data = subprocess.check_output(['git', 'show', starter + ':' + name], cwd=ROOT)
-        dest = workspace / name
+        dest = workspace / 'apps/books' / Path(name).relative_to(subtree)
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(data)
-        hashes[name] = books.digest(dest)
-    (workspace / 'AGENTS.md').write_bytes((BENCH / 'project-instructions.md').read_bytes())
+        hashes[dest.relative_to(workspace).as_posix()] = books.digest(dest)
+    (workspace / 'AGENTS.md').write_bytes((instructions or BENCH / 'project-instructions.md').read_bytes())
     base.git(workspace, 'init', '--quiet')
     base.git(workspace, 'add', '.')
     env = os.environ | {'GIT_AUTHOR_DATE': '2026-01-01T00:00:00Z', 'GIT_COMMITTER_DATE': '2026-01-01T00:00:00Z'}
@@ -164,7 +168,7 @@ def verify(workspace, pinned, cfg, folder, deadline):
     return checks, '\n'.join(diagnostics)[-16000:], changed
 
 
-def execute(spec, cfg, frozen, codex, lock_fd):
+def execute(spec, cfg, frozen, codex, lock_fd, *, snapshot_fn=None, prompt_fn=None, verify_fn=None):
     folder = STATE / spec['id']
     evidence = EVIDENCE / spec['id']
     if folder.exists() or evidence.exists():
@@ -179,15 +183,16 @@ def execute(spec, cfg, frozen, codex, lock_fd):
     workspace = folder / 'workspace'
     stop = False
     try:
-        pinned, hashes = snapshot(workspace, frozen['starter_commit'])
+        pinned, hashes = (snapshot_fn or snapshot)(workspace, frozen['starter_commit'])
         home = folder / 'codex-home'
         home.mkdir(mode=0o700)
         (home / 'auth.json').symlink_to(Path.home() / '.codex/auth.json')
         result.update({'local_starter_commit': pinned, 'starter_files_sha256': hashes,
                        'isolation_probe': probe(workspace, cfg, folder / 'attempt-1/codex.jsonl')})
-        initial = prompt(spec['arm'], workspace, cfg, frozen)
+        make_prompt = prompt_fn or prompt
+        initial = make_prompt(spec['arm'], workspace, cfg, frozen)
         result['initial_prompt_sha256'] = hashlib.sha256(initial.encode()).hexdigest()
-        result['normalized_common_prompt_sha256'] = hashlib.sha256(prompt('A', Path('WORKSPACE'), cfg, frozen).encode()).hexdigest()
+        result['normalized_common_prompt_sha256'] = hashlib.sha256(make_prompt('A', Path('WORKSPACE'), cfg, frozen).encode()).hexdigest()
         result['permission_options'] = permission_options(workspace, cfg)
         result['permissions_sha256'] = hashlib.sha256(json.dumps(permission_options(Path('WORKSPACE'), cfg)).encode()).hexdigest()
         (folder / 'initial-prompt.txt').write_text(initial)
@@ -214,7 +219,7 @@ def execute(spec, cfg, frozen, codex, lock_fd):
                 attempt.update({'execution_error': error, 'passed': False})
                 result['state'] = 'blocked' if stop else 'failed'
                 break
-            checks, diagnostics, changed = verify(workspace, pinned, cfg, attempt_folder, deadline)
+            checks, diagnostics, changed = (verify_fn or verify)(workspace, pinned, cfg, attempt_folder, deadline)
             attempt.update({'checks': checks, 'passed': all(c['status'] == 'PASS' for c in checks)})
             for name in ['checks.json', *(c['name'] + '.log' for c in checks if c['status'] != 'BLOCKED')]:
                 dest = evidence / f'attempt-{number}' / name

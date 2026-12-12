@@ -1,0 +1,17 @@
+{
+  "issue": 14,
+  "model": "gpt-6.1-sol",
+  "reasoning": "medium",
+  "timeout_seconds": 900,
+  "maximum_model_calls": 2,
+  "sequence": ["source-expert", "transfer-normal-1", "transfer-expert-1", "transfer-expert-2", "transfer-normal-2"],
+  "conditions": "Sequential fresh repositories and CLI homes; same model/options/native read-write-network policy, common task/tests and bounded one-repair feedback. Source fixture first; two independent transfer pairs in N/E then E/N order. No profile-only control to conserve existing allowance: profile and learned-record effects cannot be separated.",
+  "freeze": "Both baselines, requirements, tests, common instructions, rubric and frozen expert profile hashed/committed before either solution. Only verified source learning crosses tasks, via one frozen file-record selected by task keywords and context. No source patch, target answer, other run or post-run KB access.",
+  "checks": ["build", "typecheck", "lint", "prettier", "unit", "integration", "concurrency"],
+  "reproduction": "Host verifies both broken baselines independently before model calls. Each model is asked to execute the read-only current-task baseline reproduction before editing; host checks edited source afterward.",
+  "measurement": "Existing P2-04 execute boundaries, token/timeout handling, durable no-rerun records, scope checks and Git source retention. Report model repair calls separately from in-turn failed tools. Source KB capture and operator/bootstrap work excluded from measured runs, explicitly disclosed.",
+  "retrieval": "Exact Node major/component, VERIFIED status, unexpired evidence-linked record; at least two literal task-keyword matches; hash-check every local evidence file; identical duplicate IDs collapse and conflicting duplicate IDs are excluded. Return bounded prose/provenance, never execute record commands.",
+  "application": "Require agent record ID/application summary, then independently review the actual changed synchronization boundary and controlled concurrency/failure traces. Selection or reading alone does not establish use; no improvement claimed for a tie.",
+  "quota": "Stop and retain partial results on emitted quota/usage/model unavailability; no purchase or replacement model. Never rerun an existing/uncertain measured execution.",
+  "quality": "rubric.md; partially blinded source-only transfer review before revealing shuffled mapping; single operator and fixed tests, not independent human quality audit. No statistical/general performance claim."
+}

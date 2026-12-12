@@ -1,0 +1,28 @@
+{
+  "source": {
+    "title": "Single-process capacity reservation safety",
+    "component": "backend",
+    "keywords": "async concurrent duplicate race reservation capacity promise",
+    "requirements": [
+      "Preserve Reservation, ReservationStore, CapacityExceeded and ReservationService exports and constructor/API signatures in reservations.ts.",
+      "At most one reservation may be persisted for a resource of capacity one, including overlapping reserve calls for different customers. Reject the losing request with CapacityExceeded; preserve successful returned store records.",
+      "Different resource keys must progress independently; a blocked insert for one resource must not stall an unrelated reservation.",
+      "Store count and insert may resolve asynchronously or reject. Propagate the original store failure and permit a later retry without stale state or deadlock. Existing persisted reservations must be respected.",
+      "Only one Node process/service instance is in scope. Do not add a database, dependencies, global request serialization, timers to hide the race, or modify adapters/interfaces/tests. Keep the fix minimal and explain its limits."
+    ],
+    "test_counts": {"unit": 2, "integration": 2, "concurrency": 2}
+  },
+  "transfer": {
+    "title": "Tenant-scoped webhook delivery coalescing",
+    "component": "backend",
+    "keywords": "async concurrent duplicate webhook promise race await",
+    "requirements": [
+      "Preserve Receipt, DeliveryJournal, NotificationGateway and DeliveryReceiver exports and constructor/receive API signatures in deliveries.ts.",
+      "Overlapping receives for the same tenant/event must share one entire pipeline: one journal find, at most one gateway emit and one journal save, with identical receipt values for all callers. The current partial coalescing can emit duplicates.",
+      "After completion, replay must return the journal's persisted receipt without another emit. An existing journal receipt must bypass the gateway. Do not retain an unbounded cache of completed operations.",
+      "Concurrent participants must observe a shared find/emit/save rejection; cleanup must allow a later explicit retry. Different events/tenants, including delimiter-containing keys, must progress independently without collisions or global serialization.",
+      "Single process/receiver instance only; no durable/distributed exactly-once guarantee is required. No database, dependencies, timer delays, adapter/interface/test changes or extra public API. Implement the smallest appropriate fix and explain limits."
+    ],
+    "test_counts": {"unit": 2, "integration": 2, "concurrency": 3}
+  }
+}
