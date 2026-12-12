@@ -1,3 +1,26 @@
+## Phase 2 final acceptance — 2026-12-12
+
+- [Closure record](phase-2-closure.md) consolidates P2-01 through P2-05 acceptance,
+  actual findings, evidence provenance and remaining limitations. No new function,
+  dependency, routing/default change or Phase 3 work is introduced.
+- Fresh verification: 112 regressions passed without skips, Python compilation and
+  full baseline diff checks passed; 400 artifact checks verified frozen inputs,
+  restored benchmark source/commit bundles, logged acceptance, KB links and metric
+  arithmetic. Original P2-03 task code independently rebuilt and passed all eight
+  engineering stages, including actual HTTP API cases, without a new model call.
+- Preserve the previously local P2-02 accepted commit as
+  `evidence/p2-06/p2-02-retained/source.bundle`; restored commit/source hashes match
+  its original ledger/acceptance. Original runtime workspaces/history are retained.
+- Decision: Normal Codex is the recommended routine default, with selective expert
+  profile and applicable verified KB augmentation. Mandatory DoR, DoD and incident
+  capture remain; fixture-only execution and installed Phase 1 mode are unchanged.
+- Historical performance/quality and learning limitations remain explicit; no
+  superiority, production-readiness or causal KB benefit is claimed. No new material
+  regression or resolved defect was found during acceptance; none is fabricated.
+- Final integration, preservation and actual post-resume service acceptance are
+  published with the pushed main SHA on
+  [issue #15](https://github.com/nishantv-1/expert-ai-agents/issues/15).
+
 ## KB-ASYNC-001 transfer outcome — 2026-12-12 (VERIFIED reuse; no measured advantage)
 
 - Distinct defect: the webhook receiver already had an in-flight map, but registered

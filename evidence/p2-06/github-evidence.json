@@ -1,0 +1,118 @@
+[
+  {
+    "issue": 8,
+    "title": "P2-01 \u2014 Minimal Expert Backend Agent Setup",
+    "url": "https://github.com/nishantv-1/expert-ai-agents/issues/8",
+    "state": "open",
+    "comments": [
+      {
+        "id": 7651032522,
+        "url": "https://github.com/nishantv-1/expert-ai-agents/issues/8#issuecomment-7651032522",
+        "body_sha256": "4f84b1c63d484cf59b5c9ff97f16662c4aca0d8c2f93b3edb9b5daa5118194fa",
+        "excerpt": "Implemented P2-01 on `feature/p2-01-backend-agent` in a separate worktree, based exactly on `a64b1cc1e915d60a95082e3538648025a7a6d1c2`.\n\nCommit: https://github.com/nishantv-1/expert-ai-agents/commit/7f4821d069d86bd63b0bae650447dfa8f87e78e3\n\nDeliverables:\n- `profiles/backend.md`: concise NestJS/TypeScript/PostgreSQL/Prisma guidance, API design, SOLID, security, testing/debugging, scoped file-based knowledge selection, DoR/engineering DoD and mandatory deduplicated resolved-incident capture.\n- README manual stdin bootstrap using the installed Codex CLI/model; no new configuration framework or launcher.\n- Four offline profile contract/link tests. KB records validation evidence and limitations; no resolved incidents occurred or were invented.\n\nVerification:\n- `python3 -m unittest discover -s tests -p 'test_backend_profile.py' -v`: 4 passed.\n- `python3 -m unittest discover -s tests -v`: 57 passed (4 profile + all 53 Phase 1 regressions).\n- Python compilation and `git diff --check` passed; feature worktree clean.\n- Actual existing Codex CLI, stdin-supplied profile, ephemeral/read-only mode, unchanged model configuration: exit 0 in 30.74 seconds. The deliberately incomplete endpoint reque"
+      }
+    ]
+  },
+  {
+    "issue": 9,
+    "title": "P2-02 \u2014 Automatic backend development task execution",
+    "url": "https://github.com/nishantv-1/expert-ai-agents/issues/9",
+    "state": "open",
+    "comments": [
+      {
+        "id": 7651339796,
+        "url": "https://github.com/nishantv-1/expert-ai-agents/issues/9#issuecomment-7651339796",
+        "body_sha256": "d02e704aeb76c1d892a3216f468075bc57e5686edb69dd613e4c6e83445b6827",
+        "excerpt": "Implemented P2-02 on `feature/p2-02-development-execution`, based on `7f4821d069d86bd63b0bae650447dfa8f87e78e3`, in separate worktree `/private/tmp/expert-ai-agents-p2-02`.\n\nImplementation commit: https://github.com/nishantv-1/expert-ai-agents/commit/2b8b79a9c0b8e8bbabded01fd58035884ccd77d6\nPinned fixture baseline: `ec10a85b535758b11cc4338009b49920b527a6b3`.\n\nScope: existing runner/ledger/recovery/reporting plus opt-in development-only label polling, local fixture/tool allowlist, structured owner payload, fresh authorization before execution, P2-01 profile + relevant KB, isolated clone, independent verification and retained local commit. Phase 1 default authorization is unchanged. Changed paths: `scripts/poc_runner.py`, `scripts/backend_tasks.py`, `tests/test_backend_tasks.py`, four files in `fixtures/backend/`, README and KB.\n\nActual automatic execution:\n- Separate [smoke issue #10](https://github.com/nishantv-1/expert-ai-agents/issues/10); implementation issue #9 remains tracking only, with no execution labels.\n- [DoR rejection](https://github.com/nishantv-1/expert-ai-agents/issues/10#issuecomment-7651261937): missing acceptance criteria caused no claim or clone. Owner completed "
+      }
+    ]
+  },
+  {
+    "issue": 10,
+    "title": "P2-02 \u2014 isolated automatic backend development smoke test",
+    "url": "https://github.com/nishantv-1/expert-ai-agents/issues/10",
+    "state": "open",
+    "comments": [
+      {
+        "id": 7651261937,
+        "url": "https://github.com/nishantv-1/expert-ai-agents/issues/10#issuecomment-7651261937",
+        "body_sha256": "1386d3a511ab3aedde6b211dcd6f6cf9dd9cd14c2126bb017cf090bfbe0b924f",
+        "excerpt": "<!-- p1-06-acceptance:v1 -->\nDoR FAIL: owner authorization and the locally approved development payload required. DoD NOT RUN. No task executed."
+      },
+      {
+        "id": 7651264360,
+        "url": "https://github.com/nishantv-1/expert-ai-agents/issues/10#issuecomment-7651264360",
+        "body_sha256": "19c7c426fd1f2cb1a5d626db9dae16ddc5d973a9586739450c0461860f9c58d6",
+        "excerpt": "<!-- p2-02-execution:v1 -->\nP2-02 status: **running**\n\nAcceptance: DoR PASS; DoD PENDING. Locally approved task scope only."
+      },
+      {
+        "id": 7651277363,
+        "url": "https://github.com/nishantv-1/expert-ai-agents/issues/10#issuecomment-7651277363",
+        "body_sha256": "8cbba7b2de0cfe65d7e2214c3579088bb82e71ca2eaa7aa64efe45087df78568",
+        "excerpt": "<!-- p2-02-execution:v1 -->\nP2-02 status: **passed**; duration 52.57s.\n\nDoR PASS; DoD PASS. Independent checks: 7/7 PASS; unit 3, integration 1, API 3.\n\nChanged: `fixtures/backend/greeting.cjs`\nBase: `ec10a85b535758b11cc4338009b49920b527a6b3`\nRetained local task commit (not pushed): `d7a066176f44de4ac767dc0c778bd5d5e562f732`\nDiff SHA-256: `3b51d58585fdc42378fe6bfb2cbc69d2113b03acd8fc5f3c8818a5a88d8be3ce`\n\nCheck environment: `BACKEND_FIXTURE=/private/tmp/expert-ai-agents-p2-02/.poc-state/workspaces/10/fixtures/backend`; build is Node syntax; TypeScript is checkJs/noEmit.\nRetained clone: `/private/tmp/expert-ai-agents-p2-02/.poc-state/workspaces/10`; logs/diff: `/private/tmp/expert-ai-agents-p2-02/.poc-state/artifacts/10`.\n\n- build: exit 0; `[\"/Users/nishant/.nvm/versions/node/v22.22.3/bin/node\", \"--check\", \"/private/tmp/expert-ai-agents-p2-02/.poc-state/workspaces/10/fixtures/backend/greeting.cjs\"]`; log SHA-256 `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`\n- typecheck: exit 0; `[\"/Users/nishant/.nvm/versions/node/v22.22.3/bin/node\", \"/Users/nishant/projects/lambda-otp/node_modules/typescript/bin/tsc\", \"--project\", \"/private/tmp/expert-ai-agents-p2-02/.poc-state"
+      }
+    ]
+  },
+  {
+    "issue": 11,
+    "title": "P2-03 \u2014 Actual backend development: Book Management REST API",
+    "url": "https://github.com/nishantv-1/expert-ai-agents/issues/11",
+    "state": "open",
+    "comments": [
+      {
+        "id": 7651973421,
+        "url": "https://github.com/nishantv-1/expert-ai-agents/issues/11#issuecomment-7651973421",
+        "body_sha256": "933672677742d0ac02841b5afecef16a01b76aefb9ea7358e4e4e1b55036d17f",
+        "excerpt": "Completed P2-03 via automatic GitHub \u2192 existing runner \u2192 P2-01 Expert Backend profile \u2192 Codex execution. No manual Book API implementation during bootstrap or repairs.\n\nCommits and branches:\n- Implementation/evidence: [`0c5df997ad5d1c1cff8e54d8ed99a86a3c44cf87`](https://github.com/nishantv-1/expert-ai-agents/commit/0c5df997ad5d1c1cff8e54d8ed99a86a3c44cf87), `feature/p2-03-backend-development`.\n- Original clean starter: [`4f98202e2e293a4610a70183bb8bb08c6cbcc44d`](https://github.com/nishantv-1/expert-ai-agents/commit/4f98202e2e293a4610a70183bb8bb08c6cbcc44d); AppModule empty, generic Nest bootstrap only. Independent pre-solution build/typecheck/lint/Prettier passed and actual GET /books returned 404.\n- Frozen exact owner payload and benchmark input hashes: [inputs.json](https://github.com/nishantv-1/expert-ai-agents/blob/096470bff6a0f8ccb575296d00442e166c8d73f3/benchmarks/p2-03/inputs.json), committed before enabling the execution label.\n- Generated solution: [`896f3c56c8cc08552b970ea603b3f8c89cf7ad63`](https://github.com/nishantv-1/expert-ai-agents/commit/896f3c56c8cc08552b970ea603b3f8c89cf7ad63), pushed to **`feature/p2-03-books-001`**. No merge/deployment.\n- [Durable structured r"
+      }
+    ]
+  },
+  {
+    "issue": 12,
+    "title": "P2-03 \u2014 authorized automatic NestJS Book Management API assignment",
+    "url": "https://github.com/nishantv-1/expert-ai-agents/issues/12",
+    "state": "open",
+    "comments": [
+      {
+        "id": 7651643267,
+        "url": "https://github.com/nishantv-1/expert-ai-agents/issues/12#issuecomment-7651643267",
+        "body_sha256": "19c7c426fd1f2cb1a5d626db9dae16ddc5d973a9586739450c0461860f9c58d6",
+        "excerpt": "<!-- p2-02-execution:v1 -->\nP2-02 status: **running**\n\nAcceptance: DoR PASS; DoD PENDING. Locally approved task scope only."
+      },
+      {
+        "id": 7651672339,
+        "url": "https://github.com/nishantv-1/expert-ai-agents/issues/12#issuecomment-7651672339",
+        "body_sha256": "d0b76a4e061fd9e74ad1c9bd63af9aa129288dcd652592e78309ed187a034b20",
+        "excerpt": "<!-- p2-02-execution:v1 -->\nP2-03 Books status: **passed**; total 115.33s.\n\nDoR PASS; DoD PASS; 8/8 independent checks. Unit 4, integration 3, HTTP API 10; structural SOLID 1.\nModel configuration: `{\"model\": \"gpt-6.1-sol\", \"model_reasoning_effort\": \"medium\"}`\nModel time: 88.69s; calls: 1.\nUsage per call: `[{\"input_tokens\": 219950, \"cached_input_tokens\": 190848, \"output_tokens\": 4012}]`\nStarter: `4f98202e2e293a4610a70183bb8bb08c6cbcc44d`\nSolution: `896f3c56c8cc08552b970ea603b3f8c89cf7ad63`; pushed branch `feature/p2-03-books-001`.\nChanged: `[\"apps/books/src/app.module.ts\", \"apps/books/src/books/book.repository.ts\", \"apps/books/src/books/book.ts\", \"apps/books/src/books/books.controller.ts\", \"apps/books/src/books/books.module.ts\", \"apps/books/src/books/books.service.ts\", \"apps/books/src/books/dto/create-book.dto.ts\", \"apps/books/src/books/dto/update-book.dto.ts\", \"apps/books/src/books/in-memory-book.repository.ts\"]`\nDiff SHA-256: `545ee00089fe75ca19926315623240e29aae009e38dd4cf2ec61334658b88184`\nIn-memory only; no authentication/deployment; structural checks are not a formal SOLID proof.\n\n- build: exit 0; `[\"/Users/nishant/.nvm/versions/node/v22.22.3/bin/node\", \"/private/tmp/expert-ai"
+      }
+    ]
+  },
+  {
+    "issue": 13,
+    "title": "P2-04 \u2014 Matched performance benchmark: Normal Codex vs Expert Backend Agent",
+    "url": "https://github.com/nishantv-1/expert-ai-agents/issues/13",
+    "state": "open",
+    "comments": [
+      {
+        "id": 7652664958,
+        "url": "https://github.com/nishantv-1/expert-ai-agents/issues/13#issuecomment-7652664958",
+        "body_sha256": "eeff45c4f2bb7f2f27ccd78bcabd009126e5fe9d06e65df1119f51f8273375e3",
+        "excerpt": "P2-04 completed on `feature/p2-04-benchmarking`, commit `a526f5d420ec8a371b8a213da2475052261fe3c4`. No merge or P2-05 work.\n\n**Three fresh matched pairs executed sequentially A/B, B/A, A/B**, using the frozen P2-03 requirements/starter/tests, original gpt-6.1-sol / medium, equal resource/check/repair policies, independent Git stores and fresh CLI state. Actual native CLI permission probes deny prior solutions/history/KB and network reference access; only B receives frozen expert context.\n\n- **Both modes: 3/3 first-attempt and final success (100%; 0 percentage-point difference).** All 48 engineering stages passed, including 102 behavioral checks and 6 structural SOLID checks.\n- Normal vs Expert median CLI wall: **107.363s vs 105.101s (Expert \u22122.107%)**. Median end-to-end: **119.985s vs 122.101s (+1.764%)**. Median paired end-to-end difference is \u22124.775%; pair directions vary.\n- Expert differences between arm medians: input +4.323%, cached +5.162%, uncached \u22128.788%, output +0.175%. No cost inference or general superiority claim.\n- Predeclared source review, randomized labels with scores locked before revealing mapping: **8/8 each under the coarse demo rubric**. Fixed test-writing qua"
+      }
+    ]
+  },
+  {
+    "issue": 14,
+    "title": "P2-05 \u2014 Continuous learning and verified knowledge reuse",
+    "url": "https://github.com/nishantv-1/expert-ai-agents/issues/14",
+    "state": "open",
+    "comments": [
+      {
+        "id": 7653144074,
+        "url": "https://github.com/nishantv-1/expert-ai-agents/issues/14#issuecomment-7653144074",
+        "body_sha256": "a9c6a160c5b8ba6cd336c1c2b52d3cc2ee724c299b731fce0b3601152508dd3c",
+        "excerpt": "P2-05 completed on `feature/p2-05-continuous-learning`, commit `709c2646baa6e223eead643353b858484010669e`. No merge or P2-06 work.\n\n**Verified cross-task file-KB retrieval/application; no measured Expert advantage.**\n\n- Froze two distinct backend defects, requirements and independent tests before either solution: capacity-one reservation race, then webhook coalescing with an existing pending map registered too late. Both original baselines remain unchanged and repeatedly reproduced their intended failures.\n- Expert resolved the source first attempt: **55.486s CLI / 64.822s end-to-end**, all seven engineering stages and six behavioral cases passed. Independently reviewed actual root cause/fix and captured one deduplicated, evidence-linked **KB-ASYNC-001** before transfer.\n- Minimal selector enforces task keywords/component/Node applicability, VERIFIED status, expiry, evidence hashes, deduplication and bounded prose delivery. Both Expert transfer runs selected/cited the frozen record; actual diffs plus deterministic tests verify synchronous ownership publication over the entire lookup/emit/save pipeline. Normal received neither profile nor record. Source answers/other runs/post-task "
+      }
+    ]
+  }
+]

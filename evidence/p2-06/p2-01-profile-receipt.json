@@ -1,0 +1,13 @@
+{
+  "cli_exit": 0,
+  "duration_seconds": 30.74,
+  "dor_status": "BLOCKED",
+  "dod_status": "INCOMPLETE",
+  "knowledge_files": [
+    "profiles/backend.md",
+    "README.md",
+    "docs/knowledge-base.md"
+  ],
+  "no_engineering_pass_claimed": true,
+  "expertise_proven": false
+}

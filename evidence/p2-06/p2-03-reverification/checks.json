@@ -1,0 +1,54 @@
+{
+  "commit": "896f3c56c8cc08552b970ea603b3f8c89cf7ad63",
+  "new_model_calls": 0,
+  "checks": [
+    {
+      "name": "build",
+      "exit_code": 0,
+      "required_pass_count": null,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "typecheck",
+      "exit_code": 0,
+      "required_pass_count": null,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "lint",
+      "exit_code": 0,
+      "required_pass_count": null,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "prettier",
+      "exit_code": 0,
+      "required_pass_count": null,
+      "log_sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "name": "unit",
+      "exit_code": 0,
+      "required_pass_count": 4,
+      "log_sha256": "7f553482159ac377118d3f075d4b11e0d36b09ecdd8a3f2e8633321bdcc6e740"
+    },
+    {
+      "name": "integration",
+      "exit_code": 0,
+      "required_pass_count": 3,
+      "log_sha256": "574fe8eecfb5fbf31e7a128fd538ffd63e4917353ccaac77b0423df9e470efaf"
+    },
+    {
+      "name": "api",
+      "exit_code": 0,
+      "required_pass_count": 10,
+      "log_sha256": "5e1be475b64309621a6435c26277b3ce1c98489e0d8ca7fc389cd90f2a7c4806"
+    },
+    {
+      "name": "solid",
+      "exit_code": 0,
+      "required_pass_count": 1,
+      "log_sha256": "db74336548fc791ebed43e15d95a84422ef684dbf2991f141843e931075aa646"
+    }
+  ]
+}

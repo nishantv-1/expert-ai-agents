@@ -1,0 +1,49 @@
+{
+  "verified_at": "2026-12-12T14:33:57.206586+00:00",
+  "original_service": {
+    "service": "com.nishantv.expert-ai-agents",
+    "installed": true,
+    "loaded": true,
+    "state": "running",
+    "paused": false,
+    "pid": 37127,
+    "ledger": {
+      "3": "passed",
+      "4": "passed",
+      "5": "passed",
+      "6": "passed",
+      "7": "passed"
+    },
+    "log": "/Users/nishant/projects/expert-ai-agents/.poc-state/runner.log"
+  },
+  "stopped": {
+    "service": "com.nishantv.expert-ai-agents",
+    "installed": true,
+    "loaded": true,
+    "state": "stopped",
+    "paused": true,
+    "pid": null,
+    "ledger": {
+      "3": "passed",
+      "4": "passed",
+      "5": "passed",
+      "6": "passed",
+      "7": "passed"
+    },
+    "log": "/Users/nishant/projects/expert-ai-agents/.poc-state/runner.log"
+  },
+  "original_program_arguments": [
+    "/usr/local/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/bin/python3.14",
+    "-u",
+    "/Users/nishant/projects/expert-ai-agents/scripts/poc_runner.py"
+  ],
+  "development_mode": false,
+  "drained_idle_lock_free": true,
+  "ledger_sha256": "e9fbada8b58338fce4705091a9e57cafabea46598caa1d2fffd5f5df73a42fca",
+  "runtime_history_file_count": 98,
+  "runtime_history_aggregate_sha256": "e4c26a1eb1c13a1b4c14c7ad071a2500342fb7ae341ff874746feffc9ba75ba9",
+  "installed_plist_sha256": "787a77b9b838e1cfb58cd012b1ee4d56976f770be4647487328772918080de86",
+  "runtime_ledger_workspace_plist_unchanged_on_stop": true,
+  "logs_preserve_original_prefix": true,
+  "original_pause_marker_absent": true
+}

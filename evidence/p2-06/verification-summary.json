@@ -1,0 +1,19 @@
+{
+  "source_commit": "709c2646baa6e223eead643353b858484010669e",
+  "regressions": {
+    "passed": 112,
+    "skipped": 0,
+    "seconds": 18.171,
+    "command": "python3 -m unittest discover -s tests -v",
+    "log_sha256": "6bb49409af44d44e2b72090e7650cb33b685edd2b7472a32385fb4bf6e2032df"
+  },
+  "python_compilation": "PASS",
+  "full_phase2_diff_check": "PASS",
+  "artifact_assertions": 400,
+  "benchmark_bundles_restored": 11,
+  "additional_P202_local_task_bundle_restored": true,
+  "original_P203_acceptance_rerun": "8/8 stages; 4 unit, 3 integration, 10 HTTP API, 1 structural",
+  "model_runs_in_closure": 0,
+  "new_functionality_dependencies_infrastructure": false,
+  "runtime_acceptance_receipt": "Published after main integration and actual service restoration on GitHub issue #15"
+}
