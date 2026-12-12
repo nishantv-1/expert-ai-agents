@@ -11,6 +11,10 @@
   reads, denies acceptance writes, prior worktrees, profile, post-task KB and a
   sibling run. Controlled CLI `--help` exits 0 under the same guard without a model
   request. Focused tests cover optional guarded execution and deny rules.
+- Isolation review also found CLI SQLite history outside the session folders.
+  Each measured run now uses a fresh CLI home with an existing-auth symlink only;
+  native probes deny the entire original CLI state, including SQLite and session
+  index reads. No credentials are copied or published.
 - Benchmark models receive only frozen P2-03 context; this entry is inaccessible
   to both arms. No measured runs were discarded or repeated for this incident.
 

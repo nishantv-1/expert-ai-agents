@@ -62,7 +62,7 @@ class BenchmarkTests(unittest.TestCase):
 
     def test_guard_denies_history_and_other_worktrees(self):
         text = b.guard(Path('/private/tmp/own'), {'modules':'/private/tmp/deps'}, Path('/private/tmp/log'))
-        for name in ('/Users/nishant/projects', '/private/tmp', 'archived_sessions', 'history.jsonl'):
+        for name in ('/Users/nishant/projects', '/private/tmp', str(Path.home() / '.codex')):
             self.assertIn(name, text)
         self.assertIn('(allow file-write* (subpath "/private/tmp/own"))', text)
         self.assertNotIn('(allow file-write* (subpath "/private/tmp/deps"))', text)
@@ -70,11 +70,12 @@ class BenchmarkTests(unittest.TestCase):
     def test_runner_optional_guard_and_configuration_preserve_default_path(self):
         with mock.patch.object(runner.subprocess, 'Popen', side_effect=OSError()) as popen:
             with self.assertRaises(OSError):
-                runner.run_codex('/codex', self.root, 1, 0, 'task', extra_args=b.OPTIONS, execution_guard='guard')
+                runner.run_codex('/codex', self.root, 1, 0, 'task', extra_args=b.OPTIONS, execution_guard='guard', execution_home='/fresh/home')
         argv = popen.call_args.args[0]
         self.assertEqual(argv[:3], ['/usr/bin/sandbox-exec', '-p', 'guard'])
         self.assertIn('--ignore-user-config', argv)
         self.assertEqual(argv[-1], 'task')
+        self.assertEqual(popen.call_args.kwargs['env']['CODEX_HOME'], '/fresh/home')
 
     def test_collects_all_checks_and_blocks_runtime_checks_after_failed_build(self):
         folder = self.root / 'attempt'

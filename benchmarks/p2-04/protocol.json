@@ -43,5 +43,6 @@
   "feedback": "All applicable frozen checks collected; build-dependent tests blocked on build failure; at most one repair with actual diagnostics (max 16000 characters), no human guidance",
   "quota_policy": "Stop on emitted usage/quota/rate-limit or unavailable-model error; retain partial results, do not buy credits",
   "review": "rubric.md; partial blinded review before revealing mapping; test-writing quality not numerically scored",
-  "cache": "No unsupported cache reset; record actual cached/uncached input and execution order; P2-03 is historical only"
+  "cache": "No unsupported cache reset; record actual cached/uncached input and execution order; P2-03 is historical only",
+  "cli_state": "Fresh per-run CODEX_HOME; existing auth.json symlink only (no credential copy); all original CLI state/history/SQLite/skills denied. Both arms identical."
 }

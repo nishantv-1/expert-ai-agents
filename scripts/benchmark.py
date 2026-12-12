@@ -45,13 +45,17 @@ def guard(workspace, cfg, log):
     text += f'(allow file-write* (subpath {json.dumps(str(workspace))}))'
     text += f'(allow file-write* (literal {json.dumps(str(log))}))'
     home = Path.home() / '.codex'
-    for path in ['sessions', 'archived_sessions', 'memories', 'log', 'history.jsonl']:
-        text += f'(deny file-read* (subpath {json.dumps(str(home / path))}))'
+    text += f'(deny file-read* file-write* (subpath {json.dumps(str(home))}))'
+    # Reuse authentication without copying secrets or exposing the previous session store.
+    text += f'(allow file-read* (literal {json.dumps(str(home / "auth.json"))}))'
+    text += f'(allow file-read* file-write* (subpath {json.dumps(str(workspace.parent / "codex-home"))}))'
     return text
 
 
 def probe(workspace, cfg, log):
     denied = [ROOT / 'benchmarks/p2-03/profile.md', ROOT / 'docs/knowledge-base.md',
+              Path.home() / '.codex/thread_history_1.sqlite',
+              Path.home() / '.codex/session_index.jsonl',
               Path('/private/tmp/expert-ai-agents-p2-03/apps/books/src/main.ts'),
               Path('/Users/nishant/projects/expert-ai-agents/scripts/poc_runner.py')]
     # A sibling run is denied too, regardless of execution order.
@@ -175,6 +179,9 @@ def execute(spec, cfg, frozen, codex, lock_fd):
     stop = False
     try:
         pinned, hashes = snapshot(workspace, frozen['starter_commit'])
+        home = folder / 'codex-home'
+        home.mkdir(mode=0o700)
+        (home / 'auth.json').symlink_to(Path.home() / '.codex/auth.json')
         result.update({'local_starter_commit': pinned, 'starter_files_sha256': hashes,
                        'isolation_probe': probe(workspace, cfg, folder / 'attempt-1/codex.jsonl')})
         initial = prompt(spec['arm'], workspace, cfg, frozen)
@@ -195,7 +202,7 @@ def execute(spec, cfg, frozen, codex, lock_fd):
             try:
                 runner.run_codex(codex, workspace, max(1, deadline - time.monotonic()), lock_fd,
                     initial + feedback, event_log=log, extra_args=OPTIONS,
-                    execution_guard=guard(workspace, cfg, log))
+                    execution_guard=guard(workspace, cfg, log), execution_home=home)
             except (runner.RunnerError, OSError, subprocess.TimeoutExpired) as exc:
                 error = type(exc).__name__  # no raw events/credentials in public evidence
             attempt['model_seconds'] = round(time.monotonic() - call_start, 3)
