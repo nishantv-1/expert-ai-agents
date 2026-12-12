@@ -1,3 +1,19 @@
+## P2-04 isolation bootstrap — 2026-12-12 (VERIFIED)
+
+- Incident: the native isolation probe failed before any measured model call.
+- Root cause: Python inherited the harness working directory, intentionally denied
+  by the benchmark guard; import discovery tried to inspect that directory.
+- Failed attempt: running the probe from the harness directory produced
+  `PermissionError` during Python import lookup, before testing the workspace.
+- Fix: start the probe and guarded Codex process in their own allowed workspace;
+  keep the prior-worktree and KB denial rules intact.
+- Verification: actual macOS sandbox probe permits own read/write and acceptance
+  reads, denies acceptance writes, prior worktrees, profile, post-task KB and a
+  sibling run. Controlled CLI `--help` exits 0 under the same guard without a model
+  request. Focused tests cover optional guarded execution and deny rules.
+- Benchmark models receive only frozen P2-03 context; this entry is inaccessible
+  to both arms. No measured runs were discarded or repeated for this incident.
+
 # Knowledge Base
 
 ## P2-03 Books API execution and findings — 2026-12-12

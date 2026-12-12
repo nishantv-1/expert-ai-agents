@@ -1,0 +1,47 @@
+{
+  "issue": 13,
+  "upstream_starter": "4f98202e2e293a4610a70183bb8bb08c6cbcc44d",
+  "model": "gpt-6.1-sol",
+  "reasoning": "medium",
+  "timeout_seconds": 900,
+  "max_model_calls": 2,
+  "order": [
+    {
+      "id": "R01",
+      "pair": 1,
+      "arm": "A"
+    },
+    {
+      "id": "R02",
+      "pair": 1,
+      "arm": "B"
+    },
+    {
+      "id": "R03",
+      "pair": 2,
+      "arm": "B"
+    },
+    {
+      "id": "R04",
+      "pair": 2,
+      "arm": "A"
+    },
+    {
+      "id": "R05",
+      "pair": 3,
+      "arm": "A"
+    },
+    {
+      "id": "R06",
+      "pair": 3,
+      "arm": "B"
+    }
+  ],
+  "configuration": "Explicit clean CLI configuration shared by both arms; original model/reasoning/tool versions, no inherited project plugins/memory",
+  "snapshot": "Exact apps/books export only; independent new repositories with identical deterministic base commit. Full upstream history/profile/KB omitted from both working trees. B receives frozen augmentation via prompt only.",
+  "end_to_end_boundary": "Immediately before starter export/init through final check/scope and local evidence commit, before record serialization. Shared dependency preflight excluded and reported separately.",
+  "feedback": "All applicable frozen checks collected; build-dependent tests blocked on build failure; at most one repair with actual diagnostics (max 16000 characters), no human guidance",
+  "quota_policy": "Stop on emitted usage/quota/rate-limit or unavailable-model error; retain partial results, do not buy credits",
+  "review": "rubric.md; partial blinded review before revealing mapping; test-writing quality not numerically scored",
+  "cache": "No unsupported cache reset; record actual cached/uncached input and execution order; P2-03 is historical only"
+}
