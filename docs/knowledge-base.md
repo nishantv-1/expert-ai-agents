@@ -1,3 +1,29 @@
+## KB-ASYNC-001 transfer outcome — 2026-12-12 (VERIFIED reuse; no measured advantage)
+
+- Distinct defect: the webhook receiver already had an in-flight map, but registered
+  it only after awaiting journal lookup. Overlapping deliveries therefore executed
+  duplicate lookup/emit/save pipelines; a shared lookup failure also ran twice.
+- Frozen target baseline: two deterministic concurrency failures, reproduced three
+  times before source generation. Original requirements/tests remain unchanged.
+- Resolution: all four controlled transfer runs registered one deferred operation
+  synchronously and moved journal lookup inside the existing delivery pipeline.
+  This shares results/failures and clears in-flight state; it is not the source
+  reservation queue copied into a new task. No manual measured-source edits.
+- Reuse proof: both Expert runs selected/cited `KB-ASYNC-001`; operator review of the
+  actual diff and all seven independent cases confirms the protected interval,
+  single lookup/emit/save, failure cleanup, persisted replay and independent keys.
+  See `evidence/p2-05/learning-application.json` and each run's retained Git bundle.
+- Deduplication: keep one canonical source-derived record in `learning-records.json`;
+  it remains byte-frozen for this experiment. Link these new observations here
+  instead of injecting post-target knowledge into later matched prompts.
+- Limitations: both Normal runs independently found essentially the same fix. All
+  modes passed first attempt and tied on the coarse review rubric; Expert's median
+  end-to-end time and tokens were higher. Traceability does not prove KB necessity
+  or marginal causal benefit; profile-only control was omitted. One process only;
+  emit success followed by persistence failure may emit again after explicit retry.
+- Failed solution attempts: none; zero host model repair calls. The expected broken
+  baseline reproductions are retained separately from unexpected tool failures.
+
 ## P2-05 retained TAP diagnostic whitespace — 2026-12-12 (VERIFIED)
 
 - Incident: branch whitespace inspection flagged indented blank lines emitted by
@@ -95,6 +121,13 @@ transfer; target outcomes will be recorded separately to avoid changing inputs.
   all six local solution scope/diff checks and retained patch hashes still pass.
 
 ## P2-04 formatter recovery — 2026-12-12 (VERIFIED)
+
+- P2-05 recurrence: `transfer-expert-2` initially launched the copied TypeScript
+  CLI without preserve-symlink flags, causing the same denied `/private/tmp`
+  realpath error. It recovered autonomously within the initial model turn using
+  the flags; host typecheck/build then passed. This is one unexpected in-turn
+  tool recovery, not an additional model repair or human hint. Evidence:
+  `evidence/p2-05/tool-audit.json` and that run's independent check logs.
 
 - Incident: matched R06's initial formatter command exited 1, before host checks.
 - Root cause: Node's default main-module realpath resolution attempted to `lstat`

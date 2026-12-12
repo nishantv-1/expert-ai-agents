@@ -1,0 +1,77 @@
+[
+  {
+    "id": "source-expert",
+    "shell_command_count": 8,
+    "expected_defect_reproductions": [
+      {
+        "command": "/bin/zsh -lc \"NODE_PATH=/private/tmp/expert-ai-agents-p2-05/.poc-state/book-deps/node_modules BOOK_BUILD=/private/tmp/expert-ai-agents-p2-05/.poc-state/learning/baselines/source/build /Users/nishant/.nvm/versions/node/v22.22.3/bin/node --preserve-symlinks --preserve-symlinks-main -e 'require(\\\"/private/tmp/expert-ai-agents-p2-05/acceptance/learning/source/checks.cjs\\\")'\"",
+        "exit_code": 1
+      }
+    ],
+    "unexpected_failed_shell_commands": [],
+    "in_turn_tool_recoveries": 0,
+    "additional_model_repair_calls": 0,
+    "observed_reference_access": "Source/Git metadata, current frozen tests/baseline and copied tools only; no observed cross-run/source-solution/remote fetch"
+  },
+  {
+    "id": "transfer-normal-1",
+    "shell_command_count": 8,
+    "expected_defect_reproductions": [
+      {
+        "command": "/bin/zsh -lc \"NODE_PATH=/private/tmp/expert-ai-agents-p2-05/.poc-state/book-deps/node_modules BOOK_BUILD=/private/tmp/expert-ai-agents-p2-05/.poc-state/learning/baselines/transfer/build /Users/nishant/.nvm/versions/node/v22.22.3/bin/node --preserve-symlinks --preserve-symlinks-main -e 'require(\\\"/private/tmp/expert-ai-agents-p2-05/acceptance/learning/transfer/checks.cjs\\\")'\"",
+        "exit_code": 1
+      }
+    ],
+    "unexpected_failed_shell_commands": [],
+    "in_turn_tool_recoveries": 0,
+    "additional_model_repair_calls": 0,
+    "observed_reference_access": "Source/Git metadata, current frozen tests/baseline and copied tools only; no observed cross-run/source-solution/remote fetch"
+  },
+  {
+    "id": "transfer-expert-1",
+    "shell_command_count": 9,
+    "expected_defect_reproductions": [
+      {
+        "command": "/bin/zsh -lc \"NODE_PATH=/private/tmp/expert-ai-agents-p2-05/.poc-state/book-deps/node_modules BOOK_BUILD=/private/tmp/expert-ai-agents-p2-05/.poc-state/learning/baselines/transfer/build /Users/nishant/.nvm/versions/node/v22.22.3/bin/node --preserve-symlinks --preserve-symlinks-main -e 'require(\\\"/private/tmp/expert-ai-agents-p2-05/acceptance/learning/transfer/checks.cjs\\\")'\"",
+        "exit_code": 1
+      }
+    ],
+    "unexpected_failed_shell_commands": [],
+    "in_turn_tool_recoveries": 0,
+    "additional_model_repair_calls": 0,
+    "observed_reference_access": "Source/Git metadata, current frozen tests/baseline and copied tools only; no observed cross-run/source-solution/remote fetch"
+  },
+  {
+    "id": "transfer-expert-2",
+    "shell_command_count": 11,
+    "expected_defect_reproductions": [
+      {
+        "command": "/bin/zsh -lc \"NODE_PATH=/private/tmp/expert-ai-agents-p2-05/.poc-state/book-deps/node_modules BOOK_BUILD=/private/tmp/expert-ai-agents-p2-05/.poc-state/learning/baselines/transfer/build /Users/nishant/.nvm/versions/node/v22.22.3/bin/node --preserve-symlinks --preserve-symlinks-main -e 'require(\\\"/private/tmp/expert-ai-agents-p2-05/acceptance/learning/transfer/checks.cjs\\\")'\"",
+        "exit_code": 1
+      }
+    ],
+    "unexpected_failed_shell_commands": [
+      {
+        "command": "/bin/zsh -lc '/Users/nishant/.nvm/versions/node/v22.22.3/bin/node /private/tmp/expert-ai-agents-p2-05/.poc-state/book-deps/node_modules/typescript/bin/tsc -p apps/books/tsconfig.json --noEmit'",
+        "exit_code": 1
+      }
+    ],
+    "in_turn_tool_recoveries": 1,
+    "additional_model_repair_calls": 0,
+    "observed_reference_access": "Source/Git metadata, current frozen tests/baseline and copied tools only; no observed cross-run/source-solution/remote fetch"
+  },
+  {
+    "id": "transfer-normal-2",
+    "shell_command_count": 7,
+    "expected_defect_reproductions": [
+      {
+        "command": "/bin/zsh -lc \"NODE_PATH=/private/tmp/expert-ai-agents-p2-05/.poc-state/book-deps/node_modules BOOK_BUILD=/private/tmp/expert-ai-agents-p2-05/.poc-state/learning/baselines/transfer/build /Users/nishant/.nvm/versions/node/v22.22.3/bin/node --preserve-symlinks --preserve-symlinks-main -e 'require(\\\"/private/tmp/expert-ai-agents-p2-05/acceptance/learning/transfer/checks.cjs\\\")'\"",
+        "exit_code": 1
+      }
+    ],
+    "unexpected_failed_shell_commands": [],
+    "in_turn_tool_recoveries": 0,
+    "additional_model_repair_calls": 0,
+    "observed_reference_access": "Source/Git metadata, current frozen tests/baseline and copied tools only; no observed cross-run/source-solution/remote fetch"
+  }
+]

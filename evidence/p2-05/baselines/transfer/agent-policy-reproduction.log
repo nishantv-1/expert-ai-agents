@@ -1,0 +1,84 @@
+TAP version 13
+# Subtest: unit: sends and stores one new receipt
+ok 1 - unit: sends and stores one new receipt
+  ---
+  duration_ms: 3.498295
+  type: 'test'
+  ...
+# Subtest: unit: existing persisted receipt bypasses gateway
+ok 2 - unit: existing persisted receipt bypasses gateway
+  ---
+  duration_ms: 0.372551
+  type: 'test'
+  ...
+# Subtest: integration: completed operations release in-flight state and replay journal
+ok 3 - integration: completed operations release in-flight state and replay journal
+  ---
+  duration_ms: 0.347496
+  type: 'test'
+  ...
+# Subtest: integration: failures at find emit and save each permit an explicit retry
+ok 4 - integration: failures at find emit and save each permit an explicit retry
+  ---
+  duration_ms: 2.324841
+  type: 'test'
+  ...
+# Subtest: concurrency: duplicates share entire journal emit save pipeline
+not ok 5 - concurrency: duplicates share entire journal emit save pipeline
+  ---
+  duration_ms: 10.820919
+  type: 'test'
+  location: '/private/tmp/expert-ai-agents-p2-05/acceptance/learning/transfer/checks.cjs:44:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    one lookup for overlapping participants
+    
+    3 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 3
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/private/tmp/expert-ai-agents-p2-05/acceptance/learning/transfer/checks.cjs:49:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: concurrency: find failure shared by participants and cleared for later retry
+not ok 6 - concurrency: find failure shared by participants and cleared for later retry
+  ---
+  duration_ms: 2.532016
+  type: 'test'
+  location: '/private/tmp/expert-ai-agents-p2-05/acceptance/learning/transfer/checks.cjs:53:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    2 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/private/tmp/expert-ai-agents-p2-05/acceptance/learning/transfer/checks.cjs:59:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: concurrency: tenant and event keys including delimiters remain independent
+ok 7 - concurrency: tenant and event keys including delimiters remain independent
+  ---
+  duration_ms: 1.433079
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 5
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29.525211

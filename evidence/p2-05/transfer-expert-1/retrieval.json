@@ -1,0 +1,45 @@
+{
+  "selected": [
+    {
+      "id": "KB-ASYNC-001",
+      "path": "docs/learning-records.json#KB-ASYNC-001",
+      "matched_keywords": [
+        "async",
+        "await",
+        "concurrent",
+        "duplicate",
+        "promise",
+        "race"
+      ],
+      "rationale": "6 task keywords; verified backend/Node 22 evidence",
+      "record_sha256": "20c6c5d41d54c9dae6dff2d9bb28b3ec251957fd97069b35d6747d9cf0b42dda",
+      "principle": "In a single JavaScript service instance, a check followed by asynchronous work is not atomic. Establish ownership for the logical key synchronously before the entrypoint yields; cover the complete observation-and-mutation interval. Release on both success and rejection, and avoid cleanup deleting a newer owner. Different keys should remain independent.",
+      "constraints": [
+        "Verified on Node 22.22.3 / TypeScript 5.9.3 in one service instance with in-memory coordination.",
+        "Does not establish distributed or durable exactly-once behavior; external writes need their own atomicity guarantees.",
+        "The source contract rejects capacity losers; adapt waiter/result semantics to the next contract rather than copying a source patch."
+      ],
+      "prevention": [
+        "Use deterministic deferred-operation tests for overlapping same-key calls, independent-key progress and cleanup/retry after failures.",
+        "Review ownership publication, the entire protected async interval, and cleanup identity; do not rely on JavaScript being single-threaded."
+      ],
+      "evidence": [
+        {
+          "path": "evidence/p2-05/source-verification.json",
+          "sha256": "a1a6c168d25e689482c5ebb772704eb9ade487bf82d66d65c0b6cf2903b22017"
+        },
+        {
+          "path": "evidence/p2-05/source-expert/result.json",
+          "sha256": "e2a8b749e568ca1599e5a5f9db73235a63d78722c448a4075e5d40f83c9e239d"
+        },
+        {
+          "path": "evidence/p2-05/source-expert/attempt-1/concurrency.log",
+          "sha256": "07217facbf9c40e7bda80a84940d0c762adf1be43eae0c9b37f3d9679f0f09af"
+        }
+      ]
+    }
+  ],
+  "mode": "Expert",
+  "task": "transfer",
+  "prompt_sha256": "f5717bf5bbe801c2d1ff940a8777dc7c2308e3ae501f3cc3d3a72cbc6f74c1c3"
+}

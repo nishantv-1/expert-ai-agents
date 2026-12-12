@@ -56,3 +56,27 @@ class LearningTests(unittest.TestCase):
         self.assertTrue(Path(source['denied_paths'][0]).is_file())
         self.assertNotIn(str(learning.EVIDENCE/'source-expert/src/reservations.ts'),source['denied_paths'])
         self.assertIn(str(learning.EVIDENCE/'source-expert/src/reservations.ts'),transfer['denied_paths'])
+
+    def test_changed_frozen_catalog_blocks_retrieval_before_selection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);(root/'docs').mkdir();bench=root/'bench';bench.mkdir()
+            catalog=root/'docs/learning-records.json';catalog.write_text('[]')
+            (bench/'learned-freeze.json').write_text(json.dumps({'catalog_sha256':b.books.digest(catalog),'selected_ids':['KB-X']}))
+            catalog.write_text('[{"id":"injected"}]')
+            with mock.patch.object(learning,'ROOT',root), mock.patch.object(learning,'BENCH',bench), \
+                 mock.patch.object(learning.knowledge,'select') as select:
+                with self.assertRaisesRegex(RuntimeError,'changed after freeze'):
+                    learning.retrieve({})
+                select.assert_not_called()
+
+    def test_unverified_source_blocks_transfer_without_model_execution(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            evidence=Path(tmp);(evidence/'source-verification.json').write_text('{"status":"DRAFT"}')
+            with mock.patch.object(learning,'frozen_inputs',return_value={}), \
+                 mock.patch.object(learning,'config',return_value={'node':'/node'}), \
+                 mock.patch.object(learning,'EVIDENCE',evidence), \
+                 mock.patch.object(b.subprocess,'check_output',return_value='v22.22.3\n'), \
+                 mock.patch.object(b,'execute') as execute:
+                with self.assertRaisesRegex(RuntimeError,'not independently verified'):
+                    learning.run('transfer-normal-1')
+                execute.assert_not_called()

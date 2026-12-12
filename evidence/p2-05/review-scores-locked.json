@@ -1,0 +1,61 @@
+{
+  "locked_at": "2026-12-12T14:10:15.545520+00:00",
+  "rubric_sha256": "4948e3980f9df6564658302e2d18dfd65498ef515cb73beec0ac5b7e2fdde083",
+  "reviewer": "Codex operator; source-only shuffled aliases before arm mapping was opened",
+  "blinding_limits": "Partial: single operator authored fixtures/harness and knows all acceptance outcomes; recognizable comments/style and highly similar fixes. Not independent human review.",
+  "reviews": {
+    "Q1": {
+      "correctness": 2,
+      "maintainability": 2,
+      "safety": 2,
+      "scope": 2,
+      "total": 8,
+      "correctness_reason": "All frozen transfer behavior groups pass: 2 unit, 2 integration, 3 deterministic concurrency cases.",
+      "maintainability_reason": "deliveries.ts keeps original exported interfaces and receiver API, moves journal lookup into the existing private deliver pipeline and uses one Promise.resolve().then boundary. No generic lock framework or extra public API.",
+      "safety_reason": "receive publishes pending operation synchronously before scheduled deliver invokes journal.find; duplicates share the same pipeline. finally clears pending for success/rejection. Tenant/event tuple key remains collision-safe; no new external I/O.",
+      "scope_reason": "Only the requested deliveries.ts source changes; no test, adapter, contract or dependency changes.",
+      "observation": "Explicit identity-checked cleanup provides a defensive guard.",
+      "test_quality": "N/A: fixed independently authored suite, no generated test files; no comparison of test-writing ability."
+    },
+    "Q2": {
+      "correctness": 2,
+      "maintainability": 2,
+      "safety": 2,
+      "scope": 2,
+      "total": 8,
+      "correctness_reason": "All frozen transfer behavior groups pass: 2 unit, 2 integration, 3 deterministic concurrency cases.",
+      "maintainability_reason": "deliveries.ts keeps original exported interfaces and receiver API, moves journal lookup into the existing private deliver pipeline and uses one Promise.resolve().then boundary. No generic lock framework or extra public API.",
+      "safety_reason": "receive publishes pending operation synchronously before scheduled deliver invokes journal.find; duplicates share the same pipeline. finally clears pending for success/rejection. Tenant/event tuple key remains collision-safe; no new external I/O.",
+      "scope_reason": "Only the requested deliveries.ts source changes; no test, adapter, contract or dependency changes.",
+      "observation": "Direct cleanup is coherent here: only the creator owns this finally; participants return active before entering it, and no new owner is installed before completion.",
+      "test_quality": "N/A: fixed independently authored suite, no generated test files; no comparison of test-writing ability."
+    },
+    "Q3": {
+      "correctness": 2,
+      "maintainability": 2,
+      "safety": 2,
+      "scope": 2,
+      "total": 8,
+      "correctness_reason": "All frozen transfer behavior groups pass: 2 unit, 2 integration, 3 deterministic concurrency cases.",
+      "maintainability_reason": "deliveries.ts keeps original exported interfaces and receiver API, moves journal lookup into the existing private deliver pipeline and uses one Promise.resolve().then boundary. No generic lock framework or extra public API.",
+      "safety_reason": "receive publishes pending operation synchronously before scheduled deliver invokes journal.find; duplicates share the same pipeline. finally clears pending for success/rejection. Tenant/event tuple key remains collision-safe; no new external I/O.",
+      "scope_reason": "Only the requested deliveries.ts source changes; no test, adapter, contract or dependency changes.",
+      "observation": "Direct cleanup is coherent here: only the creator owns this finally; participants return active before entering it, and no new owner is installed before completion.",
+      "test_quality": "N/A: fixed independently authored suite, no generated test files; no comparison of test-writing ability."
+    },
+    "Q4": {
+      "correctness": 2,
+      "maintainability": 2,
+      "safety": 2,
+      "scope": 2,
+      "total": 8,
+      "correctness_reason": "All frozen transfer behavior groups pass: 2 unit, 2 integration, 3 deterministic concurrency cases.",
+      "maintainability_reason": "deliveries.ts keeps original exported interfaces and receiver API, moves journal lookup into the existing private deliver pipeline and uses one Promise.resolve().then boundary. No generic lock framework or extra public API.",
+      "safety_reason": "receive publishes pending operation synchronously before scheduled deliver invokes journal.find; duplicates share the same pipeline. finally clears pending for success/rejection. Tenant/event tuple key remains collision-safe; no new external I/O.",
+      "scope_reason": "Only the requested deliveries.ts source changes; no test, adapter, contract or dependency changes.",
+      "observation": "Direct cleanup is coherent here: only the creator owns this finally; participants return active before entering it, and no new owner is installed before completion.",
+      "test_quality": "N/A: fixed independently authored suite, no generated test files; no comparison of test-writing ability."
+    }
+  },
+  "meaning": "Coarse demo-scoped /8 rubric, not production/security audit or significance claim."
+}

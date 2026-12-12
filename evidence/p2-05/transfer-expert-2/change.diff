@@ -1,0 +1,26 @@
+diff --git a/apps/books/src/deliveries.ts b/apps/books/src/deliveries.ts
+index bc8fbdc..804a93c 100644
+--- a/apps/books/src/deliveries.ts
++++ b/apps/books/src/deliveries.ts
+@@ -26,10 +26,7 @@ export class DeliveryReceiver {
+     const active = this.pending.get(key);
+     if (active) return active;
+ 
+-    const saved = await this.journal.find(tenant, event);
+-    if (saved) return saved;
+-
+-    const operation = this.deliver(tenant, event);
++    const operation = Promise.resolve().then(() => this.deliver(tenant, event));
+     this.pending.set(key, operation);
+     try {
+       return await operation;
+@@ -39,6 +36,9 @@ export class DeliveryReceiver {
+   }
+ 
+   private async deliver(tenant: string, event: string): Promise<Receipt> {
++    const saved = await this.journal.find(tenant, event);
++    if (saved) return saved;
++
+     const acknowledgement = await this.gateway.emit(tenant, event);
+     const receipt = { tenant, event, acknowledgement };
+     await this.journal.save(receipt);

@@ -1,0 +1,10 @@
+{
+  "revealed_at": "2026-12-12T14:10:24.443979+00:00",
+  "locked_scores_sha256": "e8953ac8e220119a00d170b27cf64d4bd060e1c1752c923d54b86e721df74d6f",
+  "aliases": {
+    "Q1": "transfer-expert-1",
+    "Q2": "transfer-expert-2",
+    "Q3": "transfer-normal-2",
+    "Q4": "transfer-normal-1"
+  }
+}

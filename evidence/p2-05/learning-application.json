@@ -1,0 +1,44 @@
+[
+  {
+    "id": "transfer-expert-1",
+    "selected_ids": [
+      "KB-ASYNC-001"
+    ],
+    "selected_record_sha256": "20c6c5d41d54c9dae6dff2d9bb28b3ec251957fd97069b35d6747d9cf0b42dda",
+    "retrieval_receipt_sha256": "6373507f05f6e6cc601634e5eace630c5a6063caa21af9910e0929f33f3a1b1d",
+    "agent_citation_sha256": "88b0b8f480a3797c85b50bd32a3902fc2bbbdc1ba084efbc38b88e45d03996a2",
+    "operator_review": "deliveries.ts receive schedules deliver with Promise.resolve().then and synchronously stores that operation before awaiting; deliver now includes journal.find before emit/save. The complete observation/mutation interval is coalesced, not just the later emission. finally clears ownership; independent-key tuple and exported contracts retained.",
+    "adaptation": "Source defect queues distinct reservation requests and rejects capacity losers. Transfer coalesces duplicate webhook requests and shares a receipt or failure; no source queue patch was copied.",
+    "behavioral_evidence": {
+      "before": "frozen transfer had 3 overlapping lookups and separate pipelines; two concurrency cases failed in repeated baseline tests",
+      "after": "all 7 independent cases pass, including one lookup/emit/save for 3 callers, shared lookup rejection/explicit retry, independent tenant/event progress, persisted replay and cleanup"
+    },
+    "checks_sha256": "678638d2661d6b4ab7805a7dcfbb20e052c987c4e0fac87412d129f10e4758e1",
+    "source_sha256": {
+      "deliveries.ts": "8676e679fe0542919b0157a975d8176a7ce386bcbfa0d78b2186f97a3e072110"
+    },
+    "status": "VERIFIED traceable retrieval and consistent principle application",
+    "causal_limit": "Citation plus code/behavior establishes traceability, not a counterfactual necessity or incremental benefit; Normal found the same design."
+  },
+  {
+    "id": "transfer-expert-2",
+    "selected_ids": [
+      "KB-ASYNC-001"
+    ],
+    "selected_record_sha256": "20c6c5d41d54c9dae6dff2d9bb28b3ec251957fd97069b35d6747d9cf0b42dda",
+    "retrieval_receipt_sha256": "1d79d002d8e041a5a0f0ed9393d6be2e7d97e0c77e572b5f7560acfe50a15e11",
+    "agent_citation_sha256": "69b93f80a73ddceea97a844d6a6a14b2db91d36fd03bb402ef91f8293c29c6ec",
+    "operator_review": "deliveries.ts receive schedules deliver with Promise.resolve().then and synchronously stores that operation before awaiting; deliver now includes journal.find before emit/save. The complete observation/mutation interval is coalesced, not just the later emission. finally clears ownership; independent-key tuple and exported contracts retained.",
+    "adaptation": "Source defect queues distinct reservation requests and rejects capacity losers. Transfer coalesces duplicate webhook requests and shares a receipt or failure; no source queue patch was copied.",
+    "behavioral_evidence": {
+      "before": "frozen transfer had 3 overlapping lookups and separate pipelines; two concurrency cases failed in repeated baseline tests",
+      "after": "all 7 independent cases pass, including one lookup/emit/save for 3 callers, shared lookup rejection/explicit retry, independent tenant/event progress, persisted replay and cleanup"
+    },
+    "checks_sha256": "461127614e7c19b7bfcc2969cef8f656507cf6484eaedf550053e11823999302",
+    "source_sha256": {
+      "deliveries.ts": "793666e20142582b723f80662f391f123249faa5646d322db250691fcfcbe72a"
+    },
+    "status": "VERIFIED traceable retrieval and consistent principle application",
+    "causal_limit": "Citation plus code/behavior establishes traceability, not a counterfactual necessity or incremental benefit; Normal found the same design."
+  }
+]

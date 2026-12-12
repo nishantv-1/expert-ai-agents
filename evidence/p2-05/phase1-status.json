@@ -1,0 +1,17 @@
+{
+  "checked_at": "2026-12-12T14:14:37.928534+00:00",
+  "service": "com.nishantv.expert-ai-agents",
+  "installed": true,
+  "loaded": true,
+  "state": "running",
+  "paused": false,
+  "pid": 37127,
+  "ledger": {
+    "3": "passed",
+    "4": "passed",
+    "5": "passed",
+    "6": "passed",
+    "7": "passed"
+  },
+  "read_only_check": true
+}

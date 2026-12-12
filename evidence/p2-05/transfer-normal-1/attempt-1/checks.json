@@ -1,0 +1,51 @@
+[
+  {
+    "name": "build",
+    "status": "PASS",
+    "exit_code": 0,
+    "required_pass_count": null,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "typecheck",
+    "status": "PASS",
+    "exit_code": 0,
+    "required_pass_count": null,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "lint",
+    "status": "PASS",
+    "exit_code": 0,
+    "required_pass_count": null,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "prettier",
+    "status": "PASS",
+    "exit_code": 0,
+    "required_pass_count": null,
+    "log_sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+  },
+  {
+    "name": "unit",
+    "status": "PASS",
+    "exit_code": 0,
+    "required_pass_count": 2,
+    "log_sha256": "6bffc6fc87ea09a9dd4d8fa0178bc11168430f7bf9a1c6980fc3aa6b14e49c9b"
+  },
+  {
+    "name": "integration",
+    "status": "PASS",
+    "exit_code": 0,
+    "required_pass_count": 2,
+    "log_sha256": "8a11bb668c0b2863961f55feb0fc8cfbf52b8bf19d5d7654f67880741ffc0084"
+  },
+  {
+    "name": "concurrency",
+    "status": "PASS",
+    "exit_code": 0,
+    "required_pass_count": 3,
+    "log_sha256": "34739308ee3eaf1f171d5b69b6b7a05c90b15dc4f5975b9bbd95393430102599"
+  }
+]

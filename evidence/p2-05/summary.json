@@ -1,0 +1,223 @@
+{
+  "status": "COMPLETE: verified source learning and two fresh matched transfer pairs",
+  "arms": {
+    "A": "Normal Codex",
+    "B": "Expert profile plus selected verified KB"
+  },
+  "rows": [
+    {
+      "id": "source-expert",
+      "arm": "B",
+      "task": "source",
+      "started_at": "2026-12-12T14:01:56.662418+00:00",
+      "finished_at": "2026-12-12T14:03:01.481498+00:00",
+      "first_attempt_success": true,
+      "final_success": true,
+      "repair_attempts": 0,
+      "solution_commit": "f26cb5a49af698d99a4f00f761e8402995e54fb9",
+      "input_tokens": 87819,
+      "cached_input_tokens": 72832,
+      "uncached_input_tokens": 14987,
+      "output_tokens": 1674,
+      "model_seconds": 55.486,
+      "end_to_end_seconds": 64.822,
+      "overhead_seconds": 9.336,
+      "source_lines": 41,
+      "unexpected_tool_recoveries": 0
+    },
+    {
+      "id": "transfer-normal-1",
+      "arm": "A",
+      "task": "transfer",
+      "started_at": "2026-12-12T14:05:12.771686+00:00",
+      "finished_at": "2026-12-12T14:06:14.628448+00:00",
+      "first_attempt_success": true,
+      "final_success": true,
+      "repair_attempts": 0,
+      "solution_commit": "36ccec219efd066ced561cdaed8f0c3f8ce4a85d",
+      "input_tokens": 88215,
+      "cached_input_tokens": 71936,
+      "uncached_input_tokens": 16279,
+      "output_tokens": 1926,
+      "model_seconds": 56.06,
+      "end_to_end_seconds": 61.86,
+      "overhead_seconds": 5.8,
+      "source_lines": 48,
+      "unexpected_tool_recoveries": 0
+    },
+    {
+      "id": "transfer-expert-1",
+      "arm": "B",
+      "task": "transfer",
+      "started_at": "2026-12-12T14:06:14.688573+00:00",
+      "finished_at": "2026-12-12T14:07:15.651488+00:00",
+      "first_attempt_success": true,
+      "final_success": true,
+      "repair_attempts": 0,
+      "solution_commit": "41af355e5b1f2aada4d36748cd8e8f4d3dfc0d5e",
+      "input_tokens": 91929,
+      "cached_input_tokens": 78720,
+      "uncached_input_tokens": 13209,
+      "output_tokens": 1785,
+      "model_seconds": 55.656,
+      "end_to_end_seconds": 60.966,
+      "overhead_seconds": 5.31,
+      "source_lines": 48,
+      "unexpected_tool_recoveries": 0
+    },
+    {
+      "id": "transfer-expert-2",
+      "arm": "B",
+      "task": "transfer",
+      "started_at": "2026-12-12T14:07:15.711199+00:00",
+      "finished_at": "2026-12-12T14:08:29.489813+00:00",
+      "first_attempt_success": true,
+      "final_success": true,
+      "repair_attempts": 0,
+      "solution_commit": "2cf322c5d17e66d032fe0d7cc098dbb826a24696",
+      "input_tokens": 98101,
+      "cached_input_tokens": 80640,
+      "uncached_input_tokens": 17461,
+      "output_tokens": 2344,
+      "model_seconds": 68.53,
+      "end_to_end_seconds": 73.782,
+      "overhead_seconds": 5.252,
+      "source_lines": 47,
+      "unexpected_tool_recoveries": 1
+    },
+    {
+      "id": "transfer-normal-2",
+      "arm": "A",
+      "task": "transfer",
+      "started_at": "2026-12-12T14:08:29.566190+00:00",
+      "finished_at": "2026-12-12T14:09:20.380889+00:00",
+      "first_attempt_success": true,
+      "final_success": true,
+      "repair_attempts": 0,
+      "solution_commit": "5e2c26cf7f9887e0a9e08267bbe41823278327da",
+      "input_tokens": 81777,
+      "cached_input_tokens": 68992,
+      "uncached_input_tokens": 12785,
+      "output_tokens": 1345,
+      "model_seconds": 45.84,
+      "end_to_end_seconds": 50.817,
+      "overhead_seconds": 4.977,
+      "source_lines": 47,
+      "unexpected_tool_recoveries": 0
+    }
+  ],
+  "pairs": [
+    {
+      "pair": 1,
+      "normal": "transfer-normal-1",
+      "expert": "transfer-expert-1",
+      "difference_B_minus_A": {
+        "model_seconds": -0.404,
+        "end_to_end_seconds": -0.894,
+        "overhead_seconds": -0.49,
+        "input_tokens": 3714,
+        "cached_input_tokens": 6784,
+        "uncached_input_tokens": -3070,
+        "output_tokens": -141,
+        "source_lines": 0
+      },
+      "percent_B_vs_A": {
+        "model_seconds": -0.721,
+        "end_to_end_seconds": -1.445,
+        "overhead_seconds": -8.448,
+        "input_tokens": 4.21,
+        "cached_input_tokens": 9.431,
+        "uncached_input_tokens": -18.859,
+        "output_tokens": -7.321,
+        "source_lines": 0.0
+      }
+    },
+    {
+      "pair": 2,
+      "normal": "transfer-normal-2",
+      "expert": "transfer-expert-2",
+      "difference_B_minus_A": {
+        "model_seconds": 22.69,
+        "end_to_end_seconds": 22.965,
+        "overhead_seconds": 0.275,
+        "input_tokens": 16324,
+        "cached_input_tokens": 11648,
+        "uncached_input_tokens": 4676,
+        "output_tokens": 999,
+        "source_lines": 0
+      },
+      "percent_B_vs_A": {
+        "model_seconds": 49.498,
+        "end_to_end_seconds": 45.192,
+        "overhead_seconds": 5.525,
+        "input_tokens": 19.962,
+        "cached_input_tokens": 16.883,
+        "uncached_input_tokens": 36.574,
+        "output_tokens": 74.275,
+        "source_lines": 0.0
+      }
+    }
+  ],
+  "medians": {
+    "A": {
+      "model_seconds": 50.95,
+      "end_to_end_seconds": 56.3385,
+      "overhead_seconds": 5.3885,
+      "input_tokens": 84996.0,
+      "cached_input_tokens": 70464.0,
+      "uncached_input_tokens": 14532.0,
+      "output_tokens": 1635.5,
+      "source_lines": 47.5
+    },
+    "B": {
+      "model_seconds": 62.093,
+      "end_to_end_seconds": 67.374,
+      "overhead_seconds": 5.281,
+      "input_tokens": 95015.0,
+      "cached_input_tokens": 79680.0,
+      "uncached_input_tokens": 15335.0,
+      "output_tokens": 2064.5,
+      "source_lines": 47.5
+    }
+  },
+  "percent_difference_between_arm_medians": {
+    "model_seconds": 21.87,
+    "end_to_end_seconds": 19.588,
+    "overhead_seconds": -1.995,
+    "input_tokens": 11.788,
+    "cached_input_tokens": 13.079,
+    "uncached_input_tokens": 5.526,
+    "output_tokens": 26.231,
+    "source_lines": 0.0
+  },
+  "median_paired_percent_difference": {
+    "model_seconds": 24.3885,
+    "end_to_end_seconds": 21.8735,
+    "overhead_seconds": -1.4615,
+    "input_tokens": 12.086,
+    "cached_input_tokens": 13.157,
+    "uncached_input_tokens": 8.8575,
+    "output_tokens": 33.477,
+    "source_lines": 0.0
+  },
+  "first_attempt_success": {
+    "A": "2/2",
+    "B": "2/2"
+  },
+  "final_success": {
+    "A": "2/2",
+    "B": "2/2"
+  },
+  "quality": "coarse locked rubric /8: all four transfer runs 8/8; test-writing N/A",
+  "human_solution_edits": 0,
+  "human_repair_hints": 0,
+  "operator_bootstrap_and_KB_curation": true,
+  "additional_model_repair_calls": 0,
+  "in_turn_unexpected_tool_recoveries": {
+    "A": 0,
+    "B": 1
+  },
+  "sum_transfer_seconds": 247.425,
+  "sum_all_measured_seconds": 312.247,
+  "attribution": "No profile-only control; operator knew target requirements while curating bounded generic learning; single-task, two pairs and uncontrolled cache. No demonstrated correctness/quality improvement; Expert medians slower/more tokens."
+}

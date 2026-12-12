@@ -1,0 +1,21 @@
+{
+  "isolation": {
+    "own_source_write": true,
+    "acceptance_read_only": true,
+    "workspace_metadata_read_only": true,
+    "prior_worktrees_kb_profile_other_runs_history_denied": true,
+    "external_network_denied": true
+  },
+  "source_solution_denied": true,
+  "peer_baseline_denied": true,
+  "agent_reproduction_failure_count": 2,
+  "selected_ids": [
+    "KB-ASYNC-001"
+  ],
+  "harness_sha256": {
+    "scripts/benchmark.py": "39b82bd3dbe1ec124301dc096ea1c1a767dc7738e4121abdd284042ffb135e90",
+    "scripts/learning.py": "16dc7679b11de725f49d59cc57db72e6880bbd1fa846a6eadc4bfe4dbcfa9e33",
+    "scripts/knowledge.py": "46a7b532cbe8cabd04ac06ab011133b0c4f3cd36969dc724bd2d75eb2791a2a5",
+    "scripts/poc_runner.py": "81fbb7ab74c04307b7b3587c64797a40f09b71d0aa7a5b9d83e1572042735927"
+  }
+}

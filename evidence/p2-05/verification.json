@@ -1,0 +1,30 @@
+{
+  "verified_at": "2026-12-12T14:13:35.221022+00:00",
+  "frozen_baselines_requirements_tests_profile_unchanged": true,
+  "source_and_four_transfer_fixes_verified": true,
+  "engineering_stages_passed": 35,
+  "behavior_checks_passed": 34,
+  "same_transfer_starter_common_prompt_permissions": true,
+  "measured_harness_hashes_unchanged": true,
+  "source_log_and_bundle_hashes_verified": true,
+  "retrieval_record_still_frozen": true,
+  "duplicate_invocation_exit_code": 1,
+  "new_model_events_on_duplicate": false,
+  "phase1_preservation_hashes": {
+    "/Users/nishant/projects/expert-ai-agents/scripts/poc_runner.py": "0634de93f8f16d06ae1d5ebd8dfc68bd9410a24dc65b11fa32d54d9f15dec934",
+    "/Users/nishant/projects/expert-ai-agents/scripts/poc_control.py": "5d77f37979ab91334da9da0d8060cf56e7ed88e15c533634f60e44b33bc39c06",
+    "/Users/nishant/projects/expert-ai-agents/.poc-state/executions.json": "e9fbada8b58338fce4705091a9e57cafabea46598caa1d2fffd5f5df73a42fca",
+    "/Users/nishant/Library/LaunchAgents/com.nishantv.expert-ai-agents.plist": "787a77b9b838e1cfb58cd012b1ee4d56976f770be4647487328772918080de86"
+  },
+  "main_unchanged": true,
+  "python": "3.14.7",
+  "os": "macOS-12.7.6-x86_64-i386-64bit-Mach-O",
+  "operator_review": "independent child-session verification; not external human review",
+  "regressions": {
+    "passed": 112,
+    "existing": 96,
+    "focused_new": 16,
+    "seconds": 16.532,
+    "log_sha256": "8a99115f5009343783f090e444923a42c92ddca246412c5df527c0f6724c2ce6"
+  }
+}

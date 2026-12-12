@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: unit: sends and stores one new receipt
+ok 1 - unit: sends and stores one new receipt
+  ---
+  duration_ms: 2.769778
+  type: 'test'
+  ...
+# Subtest: unit: existing persisted receipt bypasses gateway
+ok 2 - unit: existing persisted receipt bypasses gateway
+  ---
+  duration_ms: 0.28062
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 106.605991
